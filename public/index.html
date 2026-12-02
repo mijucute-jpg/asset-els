@@ -356,8 +356,13 @@ tbody tr.row-highlight td{background:var(--teal-soft); transition:background 1.2
 .asset-grid.av-b .ap-line{display:block; grid-column:1/-1; text-align:center; font-size:10px; font-weight:400; color:var(--ink-faint); margin:-1px 0 3px;}
 .ap-line b{color:var(--ink-soft); font-weight:700;}
 .m-assets .asset-grid.av-b .ap-line{text-align:left; font-size:11px; margin:0 0 4px;}
-td.assets{position:relative; padding-right:29px !important;}
-.ap-more{position:absolute; right:2px; top:50%; transform:translateY(-50%); width:25px; height:28px; padding:0; border:1px solid var(--line); background:transparent; color:var(--ink-soft); font-size:13px; line-height:1; cursor:pointer; font-family:inherit; border-radius:4px;}
+@media(min-width:641px) and (max-width:1240px){
+  .tablewrap > table th, .tablewrap > table td{padding-left:7px !important; padding-right:7px !important;}
+}
+td .assets-in{display:flex; align-items:center; gap:2px;}
+.tablewrap > table td.assets{padding-right:4px !important;}
+td .assets-in .ap-list{flex:1 1 auto; min-width:0;}
+.ap-more{flex:0 0 auto; width:22px; height:28px; padding:0; border:1px solid var(--line); background:transparent; color:var(--ink-soft); font-size:13px; line-height:1; cursor:pointer; font-family:inherit; border-radius:4px;}
 .ap-more:hover{color:var(--ink); background:var(--line-soft);}
 .ap-more-t{display:none;}
 .ap-more{border-radius:8px !important;}
@@ -2020,7 +2025,7 @@ function renderAssetsCell(e){
   const open = assetOpenAll || assetOpen.has(e.id);
   const assetView = open ? 'b' : '';
   const more = `<button type="button" class="ap-more${open?' open':''}" data-apmore="${e.id}" title="${open?'가격 접기':'현재가·다음 조기상환가 보기'}"><span class="ap-more-t">${open?'가격 접기':'가격 더보기'} </span>${open?'▴':'▾'}</button>`;
-  return items.map(a => {
+  return '<div class="ap-list">' + items.map(a => {
     const danger = isPriceBelowNextBarrier(e, a.name, a.price);
     const k = knockinInfo(e, a.n);
     let chip = '';
@@ -2044,7 +2049,7 @@ function renderAssetsCell(e){
       pl = `<span class="ap-line" title="${priceLabel()} 기준 · 괄호 안은 다음 회차 조기상환가격${bp!=null?' ('+bp+'%)':''}">현재가 : <b class="${cls.trim()}">${curTxt}</b> (${rdTxt}${(cur!=null && rd!=null && cur>0) ? (cur>=rd ? ' <span class="ap-need ok">충족</span>' : ' <span class="ap-need" title="현재가 기준 이만큼 올라야 조기상환">▲'+((rd/cur-1)*100).toFixed(1)+'%</span>') : ''})</span>`;
     }
     return `<div class="asset-multi-line asset-grid${assetView?' av-'+assetView:''}${danger ? ' asset-danger' : ''}"><span class="ki-name" title="${a.name}">${a.name}</span>${pc}${chip}${pl}</div>`;
-  }).join('') + more;
+  }).join('') + '</div>' + more;
 }
 function assetLine(n, name, basePrice, barrierPercent){
   if(!name) return '기초자산' + n;
@@ -2431,7 +2436,7 @@ function renderTable(){
         <td class="num loan-cost" style="text-align:right;">${cost ? '-'+fmt(cost) : '-'}</td>
         <td class="num ${net>=0?'net-pos':'net-neg'}" style="text-align:right;">${fmt(net)}</td>
         <td class="num">${e.redeemdate||'-'}</td>
-        <td class="assets${assetsMulti?' assets-multi':''}">${assets}</td>
+        <td class="assets${assetsMulti?' assets-multi':''}"><div class="assets-in">${assets}</div></td>
       </tr>`;
     }).join('');
   } else {
@@ -2467,7 +2472,7 @@ function renderTable(){
           </div>` : ''}
         </div>
       </td>
-      <td class="assets${assetsMulti?' assets-multi':''}">${assets}</td>
+      <td class="assets${assetsMulti?' assets-multi':''}"><div class="assets-in">${assets}</div></td>
     </tr>`;
   }).join('');
   }
