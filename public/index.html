@@ -351,6 +351,7 @@ tbody tr.row-highlight td{background:var(--teal-soft); transition:background 1.2
 .ki-ratio{display:block; padding:0 0; border-radius:100px; border:1px solid currentColor; text-align:center; font-size:10.5px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1.35;}
 .ap-col, .ap-line{display:none; font-variant-numeric:tabular-nums;}
 .ap-ok{color:var(--teal) !important;} .ap-ng{color:var(--rose) !important;}
+.ap-need{color:var(--rose); font-weight:700;} .ap-need.ok{color:var(--teal);}
 .ap-pct{display:none;} .m-assets .ap-pct{display:inline;}
 .asset-grid.av-b .ap-line{display:block; grid-column:1/-1; text-align:center; font-size:10px; font-weight:400; color:var(--ink-faint); margin:-1px 0 3px;}
 .ap-line b{color:var(--ink-soft); font-weight:700;}
@@ -2040,7 +2041,7 @@ function renderAssetsCell(e){
       const curTxt = cur!=null ? fmt(cur) : '-', rdTxt = rd!=null ? fmt(rd) : '-';
       const cls = (cur!=null && rd!=null) ? (cur>=rd ? ' ap-ok' : ' ap-ng') : '';
       pc = `<span class="ap-col ap-cur${cls}" title="${priceLabel()}">${curTxt}</span><span class="ap-col ap-rd" title="다음 회차 조기상환가격${bp!=null?' ('+bp+'%)':''}">${rdTxt}</span>`;
-      pl = `<span class="ap-line" title="${priceLabel()} 기준 · 괄호 안은 다음 회차 조기상환가격${bp!=null?' ('+bp+'%)':''}">현재가 : <b class="${cls.trim()}">${curTxt}</b> (${rdTxt})</span>`;
+      pl = `<span class="ap-line" title="${priceLabel()} 기준 · 괄호 안은 다음 회차 조기상환가격${bp!=null?' ('+bp+'%)':''}">현재가 : <b class="${cls.trim()}">${curTxt}</b> (${rdTxt}${(cur!=null && rd!=null && cur>0) ? (cur>=rd ? ' <span class="ap-need ok">충족</span>' : ' <span class="ap-need" title="현재가 기준 이만큼 올라야 조기상환">▲'+((rd/cur-1)*100).toFixed(1)+'%</span>') : ''})</span>`;
     }
     return `<div class="asset-multi-line asset-grid${assetView?' av-'+assetView:''}${danger ? ' asset-danger' : ''}"><span class="ki-name" title="${a.name}">${a.name}</span>${pc}${chip}${pl}</div>`;
   }).join('') + more;
