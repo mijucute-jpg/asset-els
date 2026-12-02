@@ -208,6 +208,9 @@ tbody tr.row-highlight td{background:var(--teal-soft); transition:background 1.2
 .statuspill.off{background:var(--chip-flat-bg); color:var(--ink-faint);}
 
 .redeem-cell{display:flex; align-items:center; justify-content:flex-end; gap:6px;}
+.deferred{color:var(--amber) !important; font-weight:700;}
+.defer-n{font-size:9px; margin-left:1px; vertical-align:super; line-height:0;}
+.defer-chip{font-size:10.5px; padding:2px 7px; font-weight:700;}
 .rollover-group{display:inline-flex; flex-direction:column; gap:2px;}
 .rollover-btn{margin:0; border:1px solid var(--line); background:var(--card); color:var(--ink-soft); font-size:10.5px; font-weight:700; line-height:1; padding:2px 6px; border-radius:5px; cursor:pointer; font-family:inherit; white-space:nowrap;}
 .rollover-btn:hover{border-color:var(--amber); color:var(--amber);}
@@ -1960,6 +1963,12 @@ async function refreshPrices(mode){
 }
 
 /* ============ 계산 로직 (ELS) ============ */
+// 조기상환 이연 횟수: 최초기준일~조기상환일이 첫 회차(상환주기)보다 몇 회차 뒤인지
+function deferCount(e){
+  if(!e.basedate || !e.redeemdate || !e.cycle) return 0;
+  const r = Math.round(monthsBetween(e.basedate, e.redeemdate) / e.cycle);
+  return r > 1 ? r - 1 : 0;
+}
 function nextBarrierPercent(e){
   if(!e.condition || !e.basedate || !e.redeemdate || !e.cycle) return null;
   const arr = e.condition.split('-').map(s=>Number(s.trim())).filter(n=>!isNaN(n));
@@ -2450,7 +2459,7 @@ function renderTable(){
       <td class="num">${e.cycle||'-'}</td>
       <td class="num">
         <div class="redeem-cell">
-          <span>${e.redeemdate||'-'}</span>
+          ${(()=>{ const dc = isDone ? 0 : deferCount(e); return dc ? `<span class="deferred" title="조기상환 ${dc}회 이연 (${dc+1}회차 평가일)">${e.redeemdate}<sup class="defer-n">${dc}</sup></span>` : `<span>${e.redeemdate||'-'}</span>`; })()}
           ${showRoll ? `<div class="rollover-group">
             <button class="rollover-btn" data-roll="${idx}" title="조기상환 조건 미충족 → 다음 주기(${e.cycle}개월)로 이연">+</button>
             ${showRollback ? `<button class="rollover-btn rollback-btn" data-rollback="${idx}" title="방금 이연을 잘못 눌렀을 때 이전 주기로 되돌리기">-</button>` : ''}
@@ -3069,7 +3078,7 @@ function renderMobile(){
     const amt = applyTax(e, isDone ? confirmedProfit(e) : expectedProfit(e));
     return `<div class="m-item" data-idx="${idx}">
       <div class="m-item-top">
-        <div class="m-date"><span class="num">${e.redeemdate||'-'}</span>${(!isDone && e.redeemdate && dday(e.redeemdate)>=0)?ddayBadge(e.redeemdate):''}</div>
+        <div class="m-date">${(()=>{ const dc = isDone ? 0 : deferCount(e); return dc ? `<span class="num deferred">${e.redeemdate}</span><span class="badge badge-amber defer-chip">이연 ${dc}회</span>` : `<span class="num">${e.redeemdate||'-'}</span>`; })()}${(!isDone && e.redeemdate && dday(e.redeemdate)>=0)?ddayBadge(e.redeemdate):''}</div>
         <div class="m-tags"><span class="tag tag-${e.owner}">${e.owner}</span><span class="statuspill ${isDone?'off':'on'}">${status}</span></div>
       </div>
       <div class="m-item-mid">
