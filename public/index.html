@@ -1027,6 +1027,38 @@ html.hubskin .od-toolbar .pill-btn.active{color:var(--hub-accent) !important;}
 html.hubskin .field input:focus, html.hubskin .field select:focus, html.hubskin .field textarea:focus{border-color:var(--hub-accent) !important; box-shadow:0 0 0 3px var(--hub-accent-soft) !important;}
 html.hubskin .modal{border-radius:22px !important;}
 html.hubskin tbody tr:hover td{background:var(--line-soft) !important;}
+/* 대시보드 색감: 강조·차트·태그 색을 hub.html 카드와 같은 팔레트로 */
+html.hubskin{
+  --teal:#14955F; --teal-soft:#E3F5EC; --rose:#E0465B; --rose-soft:#FDE8EB; --amber:#D9871C; --amber-soft:#FDF1DF;
+  --sky:#2F7BE0; --sky-soft:#E5EFFD; --indigo:#2F6BD0; --indigo-soft:#E5EEFC; --plum:#C2418B; --plum-soft:#FBE7F2;
+  --c-teal:#14955F; --c-indigo:#6B4FE0; --c-plum:#2F7BE0; --c-amber:#D9871C; --c-sky:#8A74EC; --c-rose:#E0465B;
+  --ff:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif; --ff-t:var(--ff); --ff-r:var(--ff);
+}
+html.hubskin[data-theme="dark"]{
+  --teal:#3FCF8E; --teal-soft:#183A2B; --rose:#FF6B7F; --rose-soft:#43202A; --amber:#F2A94A; --amber-soft:#3E2E17;
+  --sky:#6AA6FF; --sky-soft:#1C2B45; --indigo:#7FB0FF; --indigo-soft:#1C2B45; --plum:#F08CC4; --plum-soft:#3D2034;
+  --c-teal:#3FCF8E; --c-indigo:#8F78F3; --c-plum:#6AA6FF; --c-amber:#F2A94A; --c-sky:#C4B8FF; --c-rose:#FF6B7F;
+}
+html.hubskin body, html.hubskin button, html.hubskin input, html.hubskin select, html.hubskin textarea, html.hubskin .hero h1, html.hubskin .oy-title, html.hubskin .modal{font-family:var(--ff) !important;}
+html.hubskin .num{font-family:var(--ff) !important; font-variant-numeric:tabular-nums;}
+/* 요약 숫자 카드: hub 카드처럼 */
+html.hubskin .stat{padding:16px 18px !important;}
+html.hubskin .stat .label{font-size:12px !important; color:var(--ink-faint) !important; font-weight:500 !important;}
+html.hubskin .stat .value{font-size:21px !important; font-weight:800 !important; letter-spacing:-.4px;}
+/* 표 제목 */
+html.hubskin .oy-title{font-size:15px !important; font-weight:800 !important; letter-spacing:-.2px;}
+html.hubskin .oy-title::before{width:4px !important; border-radius:3px !important;}
+/* 버튼·필터 */
+html.hubskin .btn, html.hubskin .btn-icon{border-radius:11px !important;}
+html.hubskin .btn-ghost{border-color:var(--line) !important;}
+html.hubskin .pill-btn{border-radius:999px !important;}
+html.hubskin .pill-btn.active{background:var(--hub-accent) !important; border-color:var(--hub-accent) !important; color:#fff !important;}
+html.hubskin .od-toolbar .pill-btn.active{background:var(--card) !important; color:var(--hub-accent) !important;}
+html.hubskin .stab-btn.active{color:var(--hub-accent) !important; border-color:var(--hub-accent-soft) !important;}
+html.hubskin .toolbar select, html.hubskin .toolbar input[type=text]{border-radius:10px !important; border-color:var(--line) !important;}
+/* 표 머리 */
+html.hubskin thead th, html.hubskin .oy-table th{color:var(--ink-faint) !important; font-weight:600;}
+
 @media(max-width:640px){ html.embed body{padding:14px 12px 40px !important;} }
 </style>
 </head>
