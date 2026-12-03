@@ -886,6 +886,10 @@ html[data-skin="excel"] .oy-title::before{display:none !important;}
 html[data-skin="excel"] .ownerYearWrap{padding:10px 12px 12px;}
 html[data-skin="excel"] table{border-collapse:collapse;}
 /* ELS 탭 표: 칸 구분 세로선 (엑셀 모드는 자체 테두리 사용) */
+/* 연도별 예상수익: 칸 너비 동일, 묶음 제목 굵게 */
+#ownerYearWrap .oy-table-split{table-layout:fixed;}
+#ownerYearWrap .oy-table-split th.oy-ownercol{width:88px;}
+html #elsView #ownerYearWrap .oy-table-split thead tr:first-child th.oy-grp{font-weight:800 !important; color:var(--ink) !important; font-size:12px !important; font-style:normal !important;}
 html:not([data-skin="excel"]) #elsView .oy-table th:not(:first-child), html:not([data-skin="excel"]) #elsView .oy-table td:not(:first-child){border-left:1px solid var(--line) !important;}
 html:not([data-skin="excel"]) #elsView .oy-table-split thead tr:last-child th:first-child{border-left:1px solid var(--line) !important;}
 html:not([data-skin="excel"]) #elsView .oy-table-split th[rowspan], html:not([data-skin="excel"]) #elsView .oy-table-split td.oy-owner{border-right:none !important;}
@@ -2564,6 +2568,7 @@ function renderOwnerYearSummary(){
   const yearList = Array.from(years).sort();
   if(yearList.length===0){ wrap.innerHTML = ''; return; }
   const ACCTS = ['ISA','일반'];
+  const multiYear = yearList.length > 1;   // 연도가 2개 이상일 때만 계좌별 소계 칸 표시
   const colTotals = {}; ACCTS.forEach(a=>{ colTotals[a]={}; yearList.forEach(y=>colTotals[a][y]=0); });
   let grandISA = 0, grand일반 = 0;
   let rows = '';
@@ -2579,29 +2584,30 @@ function renderOwnerYearSummary(){
         const groupStart = (yi===0 && ai>0);
         cells += `<td class="num oy-acctnum${groupStart?' oy-groupdiv':''}">${v? fmt(v):'-'}</td>`;
       });
+      if(multiYear){ const sub = acct==='ISA' ? rowISA : row일반; cells += `<td class="num oy-acctnum oy-sub-col">${sub? fmt(sub):'-'}</td>`; }
     });
     const rowTotal = rowISA + row일반;
     if(rowTotal===0 && !PERSONS.includes(o)) return;
     grandISA += rowISA; grand일반 += row일반;
     rows += `<tr><td class="oy-owner"><span class="tag tag-${o}">${o}</span></td>${cells}` +
-      `<td class="num oy-acctnum oy-groupdiv">${rowISA? fmt(rowISA):'-'}</td><td class="num oy-acctnum">${row일반? fmt(row일반):'-'}</td>` +
-      `<td class="num oy-rowtotal">${rowTotal? fmt(rowTotal):'-'}</td></tr>`;
+      `<td class="num oy-rowtotal oy-groupdiv">${rowTotal? fmt(rowTotal):'-'}</td></tr>`;
   });
   const grand = grandISA + grand일반;
-  const acctHeadRow = ACCTS.map(a=>`<th colspan="${yearList.length}" class="oy-groupdiv">${a}</th>`).join('');
-  const yearSubHeadRow = ACCTS.map((a,ai)=>yearList.map((y,yi)=>`<th class="oy-acctlabel${(yi===0&&ai>0)?' oy-groupdiv':''}">${y}</th>`).join('')).join('');
-  const totalRowCells = ACCTS.map((acct,ai)=>yearList.map((y,yi)=>`<td class="num oy-acctnum${(yi===0&&ai>0)?' oy-groupdiv':''}">${fmt(colTotals[acct][y])}</td>`).join('')).join('');
+  const span = yearList.length + (multiYear ? 1 : 0);
+  const acctHeadRow = ACCTS.map(a=>`<th colspan="${span}" class="oy-groupdiv oy-grp">${a}</th>`).join('');
+  const yearSubHeadRow = ACCTS.map((a,ai)=>yearList.map((y,yi)=>`<th class="oy-acctlabel${(yi===0&&ai>0)?' oy-groupdiv':''}">${y}</th>`).join('') + (multiYear?'<th class="oy-acctlabel">소계</th>':'')).join('');
+  const totalRowCells = ACCTS.map((acct,ai)=>yearList.map((y,yi)=>`<td class="num oy-acctnum${(yi===0&&ai>0)?' oy-groupdiv':''}">${fmt(colTotals[acct][y])}</td>`).join('') + (multiYear?`<td class="num oy-acctnum">${fmt(acct==='ISA'?grandISA:grand일반)}</td>`:'')).join('');
   wrap.innerHTML = `
     <div class="oy-title">연도별 예상수익<span class="oy-sub oy-desc">진행중=현재 조기상환 예정일 기준 예상수익, 완료=확정수익 · 조기상환일이 속한 연도 기준 · ISA/일반 계좌 구분</span></div>
     <div class="oy-scroll">
       <table class="oy-table oy-table-split">
         <thead>
-          <tr><th rowspan="2">명의</th>${acctHeadRow}<th colspan="3" class="oy-groupdiv">합계</th></tr>
-          <tr>${yearSubHeadRow}<th class="oy-acctlabel oy-groupdiv">ISA</th><th class="oy-acctlabel">일반</th><th>전체</th></tr>
+          <tr><th rowspan="2" class="oy-ownercol">명의</th>${acctHeadRow}<th rowspan="2" class="oy-groupdiv oy-grp">합계</th></tr>
+          <tr>${yearSubHeadRow}</tr>
         </thead>
         <tbody>
           ${rows}
-          <tr class="oy-total"><td class="oy-owner">합계</td>${totalRowCells}<td class="num oy-acctnum oy-groupdiv">${fmt(grandISA)}</td><td class="num oy-acctnum">${fmt(grand일반)}</td><td class="num">${fmt(grand)}</td></tr>
+          <tr class="oy-total"><td class="oy-owner">합계</td>${totalRowCells}<td class="num oy-groupdiv">${fmt(grand)}</td></tr>
         </tbody>
       </table>
     </div>`;
