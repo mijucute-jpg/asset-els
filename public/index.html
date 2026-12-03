@@ -26,7 +26,7 @@
 <link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{var f=localStorage.getItem('els_font'); if(f) document.documentElement.setAttribute('data-font',f);}catch(e){} var d='modern'; try{d=localStorage.getItem('els_design')||'modern';}catch(e){} var H=document.documentElement; if(/[?&]embed=1\b/.test(location.search)) return; if(d==='hub'){H.classList.add('hubskin'); H.setAttribute('data-design','modern');} else if(['paper','excel'].indexOf(d)>=0){H.setAttribute('data-skin',d); H.setAttribute('data-design','modern');} else H.setAttribute('data-design',d);})();</script>
+<script>(function(){try{var f=localStorage.getItem('els_font'); if(f) document.documentElement.setAttribute('data-font',f);}catch(e){} var d='modern'; try{d=localStorage.getItem('els_design')||'modern';}catch(e){} var H=document.documentElement; if(/[?&]embed=1\b/.test(location.search)) return; if(d==='hub'){H.setAttribute('data-design','modern');} else if(['paper','excel'].indexOf(d)>=0){H.setAttribute('data-skin',d); H.setAttribute('data-design','modern');} else H.setAttribute('data-design',d);})();</script>
 <script>(function(){try{if(/[?&]embed=1\b/.test(location.search)){var H=document.documentElement; H.classList.add('embed'); H.classList.add('hubskin'); H.setAttribute('data-design','modern'); H.removeAttribute('data-skin');}}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('els_theme')==='dark') document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <style>
@@ -71,7 +71,7 @@ html[data-font="maruburi"]{--ff:'MaruBuri','Nanum Myeongjo','Batang',serif; --ff
 html,body{margin:0;padding:0;}
 body{background:var(--paper); color:var(--ink); font-family:'Nanum Gothic','나눔고딕','NanumGothic','Malgun Gothic',sans-serif; min-height:100vh; padding:32px 22px 64px; letter-spacing:-.005em; transition:background .15s ease, color .15s ease;}
 .num{font-family:'JetBrains Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums;}
-.wrap{max-width:1180px;margin:0 auto;}
+.wrap{max-width:1400px;margin:0 auto;}
 
 .topbar{display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:22px;}
 .hero{margin-bottom:0;}
@@ -460,7 +460,7 @@ html[data-design="modern"]:not([data-theme="dark"]){
   --shadow:0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.04);
 }
 html[data-design="modern"] body{padding:40px 24px 72px;}
-html[data-design="modern"] .wrap{max-width:1180px;}
+html[data-design="modern"] .wrap{max-width:1400px;}
 html[data-design="modern"] .topbar{align-items:center; gap:14px 24px; border-bottom:none; margin-bottom:22px; padding-bottom:0;}
 html[data-design="modern"] .hero{padding-bottom:0;}
 html[data-design="modern"] .hero .eyebrow{font-size:11.5px; letter-spacing:.02em; text-transform:none; color:var(--ink-faint);}
@@ -560,7 +560,7 @@ html[data-design="vivid"][data-theme="dark"]{
 }
 html[data-design="vivid"] body{background:linear-gradient(160deg,#EEF0FF 0%,#F6EFFF 48%,#FFEFF5 100%); background-attachment:fixed; padding:40px 24px 72px;}
 html[data-design="vivid"][data-theme="dark"] body{background:linear-gradient(160deg,#17142B 0%,#221A3D 50%,#2B1830 100%); background-attachment:fixed;}
-html[data-design="vivid"] .wrap{max-width:1180px;}
+html[data-design="vivid"] .wrap{max-width:1400px;}
 html[data-design="vivid"] .topbar{align-items:center; gap:14px 24px; border-bottom:none; margin-bottom:22px; padding-bottom:0;}
 html[data-design="vivid"] .hero{padding-bottom:0;}
 html[data-design="vivid"] .hero h1{display:inline-block; font-size:27px; font-weight:800; letter-spacing:-.03em; background:linear-gradient(90deg,var(--vv1),var(--vv2) 55%,var(--vv3)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;}
@@ -1070,7 +1070,6 @@ html.hubskin tbody tr:hover td{background:var(--line-soft) !important;}
         <option value="vivid">🎨 화려한</option>
         <option value="paper">🎨 신문</option>
         <option value="excel">🎨 엑셀</option>
-        <option value="hub">🎨 대시보드</option>
       </select>
       <select id="fontSelect" title="글꼴 선택">
         <option value="pretendard">Pretendard</option>
@@ -3392,12 +3391,10 @@ $('exportBtn').addEventListener('click', ()=>{
   var PAL=['paper','excel'];
   function applyDesign(v){
     var H=document.documentElement;
-    H.classList.toggle('hubskin', v==='hub');
-    if(v==='hub'){ H.removeAttribute('data-skin'); H.setAttribute('data-design','modern'); }
-    else if(PAL.indexOf(v)>=0){ H.setAttribute('data-skin',v); H.setAttribute('data-design','modern'); }
+    if(PAL.indexOf(v)>=0){ H.setAttribute('data-skin',v); H.setAttribute('data-design','modern'); }
     else { H.removeAttribute('data-skin'); H.setAttribute('data-design',v); }
   }
-  sel.value=document.documentElement.classList.contains('hubskin')?'hub':(document.documentElement.getAttribute('data-skin')||document.documentElement.getAttribute('data-design')||'modern');
+  sel.value=document.documentElement.getAttribute('data-skin')||document.documentElement.getAttribute('data-design')||'modern';
   sel.addEventListener('change', function(){
     applyDesign(sel.value);
     try{ localStorage.setItem('els_design',sel.value); }catch(e){}
