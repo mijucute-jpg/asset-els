@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>통합 자산관리 · 대시보드</title>
+<meta name="theme-color" content="#6b4fe0">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack.min.css">
+<script>(function(){try{if(localStorage.getItem('els_theme')==='dark') document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<style>
+
+:root{
+  --bg:#f3f2fa; --panel:#ffffff; --side:#ffffff; --line:#ebe9f5; --line-2:#dedbee;
+  --ink:#1d1b2e; --ink-2:#4a4766; --ink-3:#8a87a3;
+  --accent:#6b4fe0; --accent-2:#8a74ec; --accent-soft:#ece8fd; --accent-ink:#4b33b8;
+  --green:#14955f; --green-soft:#e3f5ec; --red:#e0465b; --red-soft:#fde8eb;
+  --amber:#d9871c; --amber-soft:#fdf1df; --blue:#2f7be0; --blue-soft:#e5effd;
+  --shadow:0 1px 2px rgba(30,25,70,.04), 0 6px 20px rgba(30,25,70,.05);
+  --radius:18px;
+}
+:root[data-theme="dark"]{
+  --bg:#121120; --panel:#1b1a2c; --side:#17162a; --line:#2a283f; --line-2:#363452;
+  --ink:#eeedf7; --ink-2:#bcb9d3; --ink-3:#8481a1;
+  --accent:#8f78f3; --accent-2:#a594f6; --accent-soft:#2b2550; --accent-ink:#c4b8ff;
+  --green:#3fcf8e; --green-soft:#183a2b; --red:#ff6b7f; --red-soft:#43202a;
+  --amber:#f2a94a; --amber-soft:#3e2e17; --blue:#6aa6ff; --blue-soft:#1c2b45;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,"Noto Sans KR",-apple-system,"Malgun Gothic",sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- 레이아웃 ---------- */
+.app{display:flex;min-height:100vh}
+.side{width:236px;flex:0 0 236px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:22px 20px 18px}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#b06be8);display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
+.brand b{display:block;font-size:15.5px;letter-spacing:-.3px}
+.brand small{display:block;color:var(--ink-3);font-size:11px;margin-top:1px}
+.nav{flex:1;overflow:auto;padding:4px 12px 16px}
+.nav-sec{margin-top:14px}
+.nav-sec-h{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 10px;color:var(--ink-3);font-size:12px;background:none;border:0}
+.nav-sec-h svg{transition:transform .2s}
+.nav-sec.closed .nav-sec-h svg{transform:rotate(-90deg)}
+.nav-sec.closed .nav-items{display:none}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;color:var(--ink-2);text-decoration:none;font-size:14px;margin:1px 0}
+.nav a:hover{background:var(--bg)}
+.nav a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.nav a svg{width:17px;height:17px;flex:0 0 17px}
+.nav a .cnt{margin-left:auto;font-size:11px;background:var(--accent-soft);color:var(--accent-ink);border-radius:9px;padding:1px 7px;font-weight:700}
+.side-foot{padding:14px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-weight:800}
+.side-foot b{font-size:13px;display:block}.side-foot small{color:var(--ink-3);font-size:11px}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 85%,transparent);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.menu-btn{display:none}
+.search{flex:1;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--ink-3)}
+.search input{flex:1;border:0;background:none;outline:0;font:inherit;color:var(--ink)}
+.kbd{font-size:11px;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;color:var(--ink-3)}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:0;background:none;color:var(--ink-2);display:grid;place-items:center;position:relative}
+.icon-btn:hover{background:var(--bg)}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--panel)}
+.content{padding:24px;flex:1}
+
+/* ---------- 공통 카드 ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);background:var(--panel);color:var(--ink-2);border-radius:11px;padding:8px 13px;font-size:13px;font-weight:600}
+.btn:hover{border-color:var(--accent-2);color:var(--accent-ink)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-ink);color:#fff}
+.btn.on{background:var(--accent-soft);border-color:var(--accent-2);color:var(--accent-ink)}
+
+/* ---------- 인사 카드 ---------- */
+.hero{position:relative;overflow:hidden;padding:26px 28px;display:flex;gap:24px;align-items:flex-start;margin-bottom:16px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:var(--accent-soft);opacity:.55}
+.hero::before{width:220px;height:220px;right:30px;top:-110px}
+.hero::after{width:150px;height:150px;right:250px;bottom:-95px}
+.hero-l{flex:1;position:relative;z-index:1}
+.hero h1{margin:0 0 8px;font-size:24px;letter-spacing:-.6px}
+.hero p{margin:0 0 18px;color:var(--ink-2);font-size:14px}
+.hero p b{color:var(--ink)}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hero-r{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;color:var(--ink-2)}
+.pill b{color:var(--ink)}
+.hint{font-size:12px;color:var(--ink-3)}
+
+/* ---------- 그리드 위젯 ---------- */
+.grid-stack{margin:0 -8px}
+.grid-stack-item-content{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden!important;inset:8px!important}
+.w-head{display:flex;align-items:center;gap:8px;padding:16px 18px 8px;flex:0 0 auto}
+.w-head h3{margin:0;font-size:15px;letter-spacing:-.2px;display:flex;align-items:center;gap:7px}
+.w-head h3 .src{font-size:10.5px;font-weight:600;color:var(--ink-3);background:var(--bg);border-radius:6px;padding:2px 6px}
+.w-head .more{margin-left:auto;font-size:12px;color:var(--accent);text-decoration:none;font-weight:600}
+.w-x{display:grid;place-items:center;visibility:hidden;margin-left:6px;width:24px;height:24px;border-radius:7px;border:0;background:var(--red-soft);color:var(--red);font-size:14px;line-height:1}
+.grid-stack-item:hover .w-x{visibility:visible}
+.w-head .w-x{margin-left:auto}.w-head .more+.w-x{margin-left:6px}
+.w-head{cursor:grab}
+.ui-draggable-dragging .w-head{cursor:grabbing}
+.ui-draggable-dragging>.grid-stack-item-content,.ui-resizable-resizing>.grid-stack-item-content{box-shadow:0 12px 32px rgba(40,25,110,.18);border-color:var(--accent-2)}
+@media (hover:none){ .w-x{visibility:visible} }
+.w-body{flex:1;min-height:0;overflow:auto;padding:4px 18px 16px}
+.grid-stack-placeholder>.placeholder-content{background:var(--accent-soft)!important;border:0!important;border-radius:var(--radius);inset:8px!important;opacity:.7}
+.grid-stack>.grid-stack-item>.ui-resizable-se{background:none!important;transform:none!important;width:22px!important;height:22px!important;right:14px!important;bottom:14px!important;cursor:nwse-resize}
+.grid-stack>.grid-stack-item>.ui-resizable-se::after{content:"";position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);border-radius:0 0 3px 0;opacity:0;transition:opacity .15s}
+.grid-stack>.grid-stack-item:hover>.ui-resizable-se::after{opacity:.7}
+@media (hover:none){ .grid-stack>.grid-stack-item>.ui-resizable-se::after{opacity:.5} }
+
+/* 위젯 내부 요소 */
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .lbl{font-size:12px;color:var(--ink-3)}
+.kpi .val{font-size:24px;font-weight:800;letter-spacing:-.6px}
+.kpi .sub{font-size:12px;color:var(--ink-3)}
+.up{color:var(--red)}.down{color:var(--blue)}.good{color:var(--green)}
+.row{display:flex;align-items:center;gap:10px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .t{flex:1;min-width:0}
+.li .t b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .t small{color:var(--ink-3);font-size:11.5px}
+.li .r{text-align:right;font-size:13.5px;font-weight:700}
+.li .r small{display:block;font-weight:500;font-size:11.5px}
+.chip{font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;white-space:nowrap}
+.chip.p{background:var(--accent-soft);color:var(--accent-ink)}.chip.g{background:var(--green-soft);color:var(--green)}
+.chip.r{background:var(--red-soft);color:var(--red)}.chip.a{background:var(--amber-soft);color:var(--amber)}.chip.b{background:var(--blue-soft);color:var(--blue)}
+.bar{height:8px;border-radius:6px;background:var(--bg);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px}
+.mini{background:var(--bg);border-radius:12px;padding:12px 14px}
+.mini .lbl{font-size:11.5px;color:var(--ink-3)}
+.mini .val{font-size:17px;font-weight:800;margin-top:3px;letter-spacing:-.3px}
+.donut-wrap{display:flex;align-items:center;gap:20px;height:100%}
+.donut{width:132px;height:132px;flex:0 0 132px;border-radius:50%;position:relative}
+.donut::after{content:"";position:absolute;inset:22px;border-radius:50%;background:var(--panel)}
+.donut span{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center;font-size:11px;color:var(--ink-3)}
+.donut span b{display:block;font-size:15px;color:var(--ink)}
+.legend{flex:1;display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:9px;height:9px;border-radius:3px}
+.legend em{margin-left:auto;font-style:normal;font-weight:700}
+.todo{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.todo:last-child{border-bottom:0}
+.todo input{width:17px;height:17px;accent-color:var(--accent)}
+.todo.done span{text-decoration:line-through;color:var(--ink-3)}
+.todo .chip{margin-left:auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px}
+.cal .dw{font-size:11.5px;color:var(--ink-3);padding:4px 0 6px}
+.cal .dw:first-child,.cal .sun{color:var(--red)}
+.cal .d{position:relative;font-size:13px;padding:6px 0 10px;border-radius:10px}
+.cal .d.today b{background:var(--accent);color:#fff;border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;margin-top:-4px}
+.cal .d .ev{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:flex;gap:3px}
+.cal .d .ev i{width:5px;height:5px;border-radius:50%}
+.cal-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.cal-head b{font-size:15px}
+.cal-head button{margin-left:auto;border:0;background:none;color:var(--ink-3)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:100%;min-height:90px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:11px;color:var(--ink-3)}
+.bars div i{width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:var(--accent-soft)}
+.bars div.on i{background:var(--accent)}
+.spark{width:70px;height:26px}
+.memo{width:100%;height:100%;min-height:80px;border:0;resize:none;background:var(--amber-soft);border-radius:12px;padding:12px;font:inherit;color:var(--ink);outline:0;line-height:1.6}
+
+/* ---------- 카드 추가 패널 ---------- */
+.drawer-bg{position:fixed;inset:0;background:rgba(20,16,40,.35);opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:380px;max-width:92vw;background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;z-index:51;display:flex;flex-direction:column}
+.drawer-open .drawer-bg{opacity:1;pointer-events:auto}
+.drawer-open .drawer{transform:none}
+.drawer header{padding:20px 22px 12px;display:flex;align-items:center}
+.drawer header h2{margin:0;font-size:17px}
+.drawer header button{margin-left:auto}
+.drawer .tabs{display:flex;gap:6px;padding:0 22px 12px;flex-wrap:wrap}
+.drawer .tabs button{border:1px solid var(--line-2);background:none;border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--ink-2)}
+.drawer .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.drawer .opts{flex:1;overflow:auto;padding:0 22px 22px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.opt .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 38px;font-size:18px}
+.opt .t{flex:1}.opt .t b{font-size:13.5px;display:block}.opt .t small{color:var(--ink-3);font-size:12px}
+.switch{width:40px;height:23px;border-radius:999px;background:var(--line-2);border:0;position:relative;flex:0 0 40px;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--accent)}.switch.on::after{left:20px}
+
+/* ---------- 다른 메뉴 화면 ---------- */
+.page{display:none}.page.on{display:block}
+.page-h{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
+.page-h h1{margin:0;font-size:22px;letter-spacing:-.5px}
+.page-h p{margin:4px 0 0;color:var(--ink-3);font-size:13px}
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.subtabs button{border:0;background:none;padding:10px 14px;font-size:13.5px;color:var(--ink-3);border-bottom:2px solid transparent;white-space:nowrap}
+.subtabs button.on{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:700}
+.embed{min-height:420px;display:grid;place-items:center;text-align:center;padding:40px;color:var(--ink-3)}
+.embed .ic{width:56px;height:56px;border-radius:16px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;margin:0 auto 14px;font-size:24px}
+.embed b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+.embed code{background:var(--bg);border-radius:6px;padding:2px 7px;font-size:12px}
+
+/* ---------- 모바일 ---------- */
+@media (max-width:900px){
+  .side{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.2)}
+  .side-open .side{transform:none}
+  .side-open .drawer-bg{opacity:1;pointer-events:auto;z-index:25}
+  .menu-btn{display:grid}
+  .top{padding:0 12px}
+  .search .kbd{display:none}
+  .content{padding:14px}
+  .hero{flex-direction:column;padding:20px}
+  .hero-r{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .hero::after{display:none}
+}
+@media (max-width:560px){ .search{display:none} .top .spacer{flex:1} .hero h1{font-size:20px} }
+
+/* ---------- 현재 앱 화면(끼워 넣기) ---------- */
+.content.app-mode{padding:0}
+#appFrame{display:block;border:0;width:100%;height:calc(100vh - 64px);background:var(--bg)}
+#appFrame.off{position:absolute;left:-12000px;top:0;width:1200px;height:900px;visibility:hidden}
+.ext{opacity:.55;margin-left:auto;font-size:11px}
+.notice{display:flex;align-items:center;gap:14px;padding:18px 22px;margin-bottom:16px}
+.notice b{font-size:15px}.notice p{margin:3px 0 0;color:var(--ink-3);font-size:13px}
+.notice .btn{margin-left:auto}
+.loading-row{color:var(--ink-3);font-size:13px;padding:20px 0;text-align:center}
+.muted{color:var(--ink-3)}
+.asof{font-size:12px;color:var(--ink-3)}
+.risk-bar{position:relative;height:6px;border-radius:4px;background:var(--bg);overflow:hidden;width:70px;flex:0 0 70px}
+.risk-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.link-tile{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);margin-bottom:8px}
+.link-tile:hover{border-color:var(--accent-2)}
+.link-tile .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:0 0 38px}
+.link-tile b{display:block;font-size:13.5px}.link-tile small{color:var(--ink-3);font-size:12px}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:900px){ #appFrame{height:calc(100vh - 64px)} }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ========== 사이드바 ========== -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo">미</div>
+      <div><b>통합 자산관리</b><small>대시보드 버전</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#dashboard" data-page="dashboard" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>대시보드</a>
+
+      <div class="nav-sec">
+        <button class="nav-sec-h">통합자산관리 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-items">
+          <a href="#app/overall" data-page="app" data-view="overall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>종합</a>
+          <a href="#app/els" data-page="app" data-view="els"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>ELS<span class="cnt" id="navElsCnt" style="display:none"></span></a>
+          <a href="#app/loan" data-page="app" data-view="loan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>대출</a>
+          <a href="#app/realestate" data-page="app" data-view="realestate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 21v-6h4v6"/></svg>부동산</a>
+          <a href="#app/pension" data-page="app" data-view="pension"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>연금</a>
+        </div>
+      </div>
+
+      <div class="nav-sec">
+        <button class="nav-sec-h">바로가기 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="nav-items">
+          <a href="https://miju-c38ef.web.app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>가계부<span class="ext">↗</span></a>
+          <a href="https://miju-tracker.web.app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>할 일<span class="ext">↗</span></a>
+          <a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/></svg>기존 화면으로 열기<span class="ext">↗</span></a>
+        </div>
+      </div>
+    </nav>
+    <div class="side-foot"><div class="avatar">미</div><div><b>정미주</b><small id="sideStatus">불러오는 중…</small></div></div>
+  </aside>
+
+  <div class="main">
+    <!-- ========== 상단바 ========== -->
+    <header class="top">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="메뉴"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <b id="pageTitle" style="font-size:16px">대시보드</b>
+      <span class="spacer" style="flex:1"></span>
+      <span class="asof" id="topAsof"></span>
+      <button class="icon-btn" id="refreshBtn" title="데이터 새로고침"><svg id="refreshIc" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <button class="icon-btn" id="themeBtn" title="다크모드"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+    </header>
+
+    <main class="content" id="content">
+      <!-- ========== 대시보드 ========== -->
+      <section class="page on" id="page-dashboard">
+        <div class="card notice" id="loginNotice" style="display:none">
+          <div style="font-size:26px">🔐</div>
+          <div><b>로그인이 필요해요</b><p>기존 통합 자산관리와 같은 구글 계정으로 로그인하면 대시보드에 실제 데이터가 나옵니다.</p></div>
+          <button class="btn btn-primary" id="loginBtn">로그인 화면 열기</button>
+        </div>
+        <div class="card hero">
+          <div class="hero-l">
+            <h1>안녕하세요, 미주님! 👋</h1>
+            <p id="heroLine">데이터를 불러오는 중이에요…</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="addCardBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>카드 추가</button>
+              <span class="hint">카드 제목을 끌어 옮기고, 오른쪽 아래 모서리를 끌어 크기를 바꿔요. 배치는 자동 저장됩니다.</span>
+            </div>
+          </div>
+          <div class="hero-r">
+            <span class="pill" id="pillNet">순자산 <b>-</b></span>
+            <span class="pill" id="pillPrice">시세 <b>-</b></span>
+            <button class="btn" id="resetBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>배치 초기화</button>
+          </div>
+        </div>
+        <div class="grid-stack" id="grid"></div>
+      </section>
+      <!-- ========== 현재 앱 화면 (그대로 사용) ========== -->
+      <iframe id="appFrame" class="off" src="/index.html?embed=1" title="통합 자산관리"></iframe>
+    </main>
+  </div>
+</div>
+
+<!-- ========== 카드 추가 패널 ========== -->
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer">
+  <header><h2>대시보드 카드 선택</h2><button class="icon-btn" id="drawerClose" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="tabs" id="drawerTabs"></div>
+  <div class="opts" id="drawerOpts"></div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-all.js"></script>
+<script>
+/* ============================================================
+   통합 자산관리 · 대시보드 버전
+   - 기존 화면(index.html)은 그대로 두고, 이 페이지 안에 끼워 넣어(embed=1) 메뉴로 보여줍니다.
+   - 대시보드 카드는 기존 화면이 불러온 데이터(window.hubSummary())를 읽어서 그립니다.
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const frame = $('appFrame');
+const fw = () => { try{ return frame.contentWindow; }catch(e){ return null; } };
+let S = null;   // 마지막 요약 데이터
+
+/* ---------- 숫자 표시 ---------- */
+const won = n => (n==null||isNaN(n)) ? '-' : Math.round(n).toLocaleString('ko-KR');
+function short(n){ if(n==null||isNaN(n)) return '-'; const a=Math.abs(n), sg=n<0?'-':'';
+  if(a>=1e8) return sg+(a/1e8).toFixed(2).replace(/\.?0+$/,'')+'억';
+  if(a>=1e4) return sg+Math.round(a/1e4).toLocaleString('ko-KR')+'만';
+  return sg+Math.round(a).toLocaleString('ko-KR'); }
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function dday(d){ if(!d||!S) return null; return Math.round((new Date(d+'T00:00:00')-new Date(S.today+'T00:00:00'))/864e5); }
+function ddayChip(d){ const n=dday(d); if(n==null) return ''; return `<span class="chip ${n<=7?'r':'p'}">${n===0?'오늘':'D-'+n}</span>`; }
+function load(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+const COLORS = ['#6b4fe0','#14955f','#d9871c','#2f7be0','#e0465b','#8a74ec','#0fa3a3'];
+const KIND_COLOR = { els:'#6b4fe0', loan:'#d9871c', loanend:'#e0465b' };
+
+function donut(items, center){ items=items.filter(x=>x.value>0); const tot=items.reduce((s,x)=>s+x.value,0);
+  if(!tot) return '<div class="loading-row">표시할 데이터가 없어요</div>'; let acc=0;
+  const stops=items.map((x,i)=>{const c=x.color||COLORS[i%COLORS.length]; const a=acc/tot*360; acc+=x.value; return `${c} ${a}deg ${acc/tot*360}deg`;}).join(',');
+  return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${stops})"><span><div>${center}</div></span></div><div class="legend">${items.map((x,i)=>`<div><i style="background:${x.color||COLORS[i%COLORS.length]}"></i>${esc(x.label)}<em>${Math.round(x.value/tot*100)}%</em></div>`).join('')}</div></div>`; }
+const waiting = () => `<div class="loading-row">${loggedOut ? '로그인하면 표시돼요' : '불러오는 중…'}</div>`;
+
+/* ---------- 카드 종류 ---------- */
+const WIDGETS = {
+  networth:{ title:'순자산', src:'자산', icon:'💰', bg:'var(--accent-soft)', desc:'총자산 · 총부채 · 순자산', w:4,h:3, view:'overall',
+    render(){ if(!S||!S.loaded) return waiting(); return `<div class="kpi"><span class="lbl">순자산 (총자산 − 총부채)</span><span class="val num">${short(S.netWorth)}</span><span class="sub">${S.cashLoaded?'':'현금성 자산 불러오는 중 · '}${S.today} 기준</span></div>
+      <div class="split" style="margin-top:14px"><div class="mini"><div class="lbl">총자산</div><div class="val num">${short(S.totalAsset)}</div></div><div class="mini"><div class="lbl">총부채</div><div class="val num up">${short(S.totalDebt)}</div></div></div>`; } },
+  allocation:{ title:'자산 구성', src:'자산', icon:'🍩', bg:'var(--accent-soft)', desc:'ELS · 부동산 · 현금성 비중', w:4,h:3, view:'overall',
+    render(){ if(!S||!S.loaded) return waiting(); return donut(S.alloc.map((a,i)=>({...a,color:['#6b4fe0','#14955f','#d9871c'][i]})), `총자산<b>${short(S.totalAsset)}</b>`); } },
+  els:{ title:'ELS 현황', src:'자산', icon:'🎯', bg:'var(--accent-soft)', desc:'진행중 ELS · 다음 조기상환일 · 충족 여부', w:5,h:5, view:'els',
+    render(){ if(!S||!S.loaded) return waiting();
+      return `<div class="split" style="margin-bottom:8px"><div class="mini"><div class="lbl">진행중</div><div class="val">${S.elsCount}건 · ${short(S.elsPrincipal)}</div></div><div class="mini"><div class="lbl">예상수익</div><div class="val good">+${short(S.elsProfit)}</div></div></div>
+      <div class="list">${S.els.map(e=>{ const m=e.meet; return `<div class="li"><div class="t"><b>${esc([e.owner,e.broker].filter(Boolean).join(' · ')||'ELS')} ${e.defer?`<span class="chip a">이연 ${e.defer}회</span>`:''}</b><small>${esc(e.redeemdate||'-')}${e.barrier!=null?' · 배리어 '+e.barrier+'%':''} · ${e.assets.map(a=>esc(a.name)).join(', ')}</small></div><div class="r num">${short(e.amount)}<small class="good">+${short(e.profit)}</small></div>${m==null?'<span class="chip p">시세 대기</span>':`<span class="chip ${m?'g':'r'}">${m?'충족':'미달'}</span>`}</div>`; }).join('') || '<div class="loading-row">진행중 ELS가 없어요</div>'}</div>`; } },
+  knockin:{ title:'낙인 여유', src:'자산', icon:'🛡️', bg:'var(--red-soft)', desc:'기초자산별 낙인까지 남은 하락 여유 (작은 순)', w:4,h:4, view:'els',
+    render(){ if(!S||!S.loaded) return waiting(); const rows=[];
+      S.els.forEach(e=>e.assets.forEach(a=>{ if(a.room!=null) rows.push({...a, who:[e.owner,e.broker].filter(Boolean).join(' · ')}); }));
+      rows.sort((a,b)=>a.room-b.room);
+      if(!rows.length) return '<div class="loading-row">시세를 불러오면 표시돼요</div>';
+      return `<div class="list">${rows.slice(0,8).map(r=>{ const c=r.room<0?'var(--red)':r.room<15?'var(--red)':r.room<30?'var(--amber)':'var(--green)';
+        return `<div class="li"><div class="t"><b>${esc(r.name)}</b><small>${esc(r.who)}${r.ratio!=null?' · 기준가 대비 '+Math.round(r.ratio)+'%':''}</small></div><div class="risk-bar"><i style="width:${Math.max(4,Math.min(100,r.room))}%;background:${c}"></i></div><div class="r num" style="color:${c};min-width:56px">${r.room<0?'이탈 '+Math.round(-r.room):Math.round(r.room)}%</div></div>`; }).join('')}</div>`; } },
+  stocks:{ title:'기초자산 시세', src:'주식', icon:'📈', bg:'var(--red-soft)', desc:'ELS 기초자산 현재가 · 전일 대비', w:4,h:4, view:'els',
+    render(){ if(!S||!S.loaded) return waiting(); const names=Object.keys(S.stocks); if(!names.length) return '<div class="loading-row">기초자산이 없어요</div>';
+      return `<div class="list">${names.map(n=>{ const p=S.stocks[n]; const cur=p.price!=null?p.price:p.prevClose; const chg=(p.price!=null&&p.prevClose)?(p.price/p.prevClose-1)*100:null;
+        return `<div class="li"><div class="t"><b>${esc(n)}</b><small>전일종가 ${p.prevClose!=null?won(p.prevClose):'-'}</small></div><div class="r num">${cur!=null?won(cur):'-'}${chg!=null?`<small class="${chg>=0?'up':'down'}">${chg>=0?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%</small>`:'<small class="muted">시세 대기</small>'}</div></div>`; }).join('')}</div>`; } },
+  schedule:{ title:'다가오는 일정', src:'자산', icon:'🗓️', bg:'var(--amber-soft)', desc:'ELS 조기상환 · 대출 상환일 · 만기일', w:4,h:4, view:'overall',
+    render(){ if(!S||!S.loaded) return waiting(); const list=S.schedule.slice(0,8); if(!list.length) return '<div class="loading-row">다가오는 일정이 없어요</div>';
+      return `<div class="list">${list.map(s=>`<div class="li"><i style="width:8px;height:8px;border-radius:50%;background:${KIND_COLOR[s.kind]};flex:0 0 8px"></i><div class="t"><b>${esc(s.tag)} · ${esc(s.label)}</b><small>${s.date}</small></div>${ddayChip(s.date)}</div>`).join('')}</div>`; } },
+  calendar:{ title:'달력', src:'자산', icon:'📅', bg:'var(--blue-soft)', desc:'이번 달 조기상환·상환일 점 표시', w:4,h:5,
+    render(){ return calendarHTML(); } },
+  loans:{ title:'대출 현황', src:'자산', icon:'🏦', bg:'var(--amber-soft)', desc:'대출 잔액 · 이율 · 다음 상환일', w:4,h:4, view:'loan',
+    render(){ if(!S||!S.loaded) return waiting(); if(!S.loans.length) return '<div class="loading-row">진행중 대출이 없어요</div>';
+      return `<div class="split" style="margin-bottom:8px"><div class="mini"><div class="lbl">대출 잔액</div><div class="val">${short(S.loanTotal)}</div></div><div class="mini"><div class="lbl">월 상환액</div><div class="val">${short(S.loanMonthly)}</div></div></div>
+      <div class="list">${S.loans.map(l=>`<div class="li"><div class="t"><b>${esc([l.org,l.owner].filter(Boolean).join(' · ')||'대출')}</b><small>연 ${l.rate.toFixed(2)}%${l.next?' · 다음 상환 '+l.next:''}</small></div><div class="r num">${short(l.balance)}</div></div>`).join('')}</div>`; } },
+  realestate:{ title:'부동산', src:'자산', icon:'🏠', bg:'var(--green-soft)', desc:'관심단지 평가액 · 매수가 대비', w:4,h:3, view:'realestate',
+    render(){ if(!S||!S.loaded) return waiting(); if(!S.realestate.length) return '<div class="loading-row">등록된 단지가 없어요</div>';
+      return `<div class="list">${S.realestate.map(r=>{ const d=r.buy?r.appraisal-r.buy:null; return `<div class="li"><div class="t"><b>${esc(r.name)}</b><small>매수 ${r.buy?short(r.buy):'-'}</small></div><div class="r num">${short(r.appraisal)}${d!=null?`<small class="${d>=0?'up':'down'}">${d>=0?'+':''}${short(d)}</small>`:''}</div></div>`; }).join('')}</div>`; } },
+  links:{ title:'바로가기', src:'기타', icon:'🔗', bg:'var(--blue-soft)', desc:'가계부 · 할 일 · 기존 화면', w:4,h:3,
+    render(){ return `<a class="link-tile" href="https://miju-c38ef.web.app/" target="_blank" rel="noopener"><span class="ic" style="background:var(--blue-soft)">💳</span><span><b>가계부</b><small>miju-c38ef.web.app · 새 탭</small></span></a>
+      <a class="link-tile" href="https://miju-tracker.web.app/" target="_blank" rel="noopener"><span class="ic" style="background:var(--green-soft)">✅</span><span><b>할 일</b><small>miju-tracker.web.app · 새 탭</small></span></a>`; } },
+  memo:{ title:'메모', src:'기타', icon:'📝', bg:'var(--amber-soft)', desc:'자유 메모 (이 기기에 저장)', w:4,h:3,
+    render(){ return `<textarea class="memo" id="memoBox" placeholder="메모를 적어두세요…">${esc(load('hub_memo',''))}</textarea>`; } },
+};
+const GROUPS = ['전체','자산','주식','기타'];
+const DEFAULT_LAYOUT = [
+  {id:'networth',x:0,y:0,w:4,h:3},{id:'stocks',x:4,y:0,w:4,h:4},{id:'schedule',x:8,y:0,w:4,h:4},
+  {id:'allocation',x:0,y:3,w:4,h:3},{id:'knockin',x:4,y:4,w:4,h:4},{id:'calendar',x:8,y:4,w:4,h:5},
+  {id:'els',x:0,y:6,w:4,h:6},{id:'loans',x:4,y:8,w:4,h:4},{id:'realestate',x:8,y:9,w:4,h:3},
+];
+
+/* ---------- 달력 ---------- */
+let calMonth = null;
+function calendarHTML(){
+  const base = S ? new Date(S.today+'T00:00:00') : new Date();
+  if(!calMonth) calMonth = new Date(base.getFullYear(), base.getMonth(), 1);
+  const y=calMonth.getFullYear(), m=calMonth.getMonth(), first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  const ev = S ? S.schedule : [];
+  let h=`<div class="cal-head"><b>${y}년 ${m+1}월</b><button data-cal="-1">‹</button><button data-cal="1" style="margin-left:0">›</button></div><div class="cal">`;
+  h+=['일','월','화','수','목','금','토'].map(d=>`<div class="dw">${d}</div>`).join('');
+  for(let i=0;i<first;i++) h+='<div></div>';
+  const todayStr = S ? S.today : '';
+  for(let d=1;d<=days;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`, es=ev.filter(e=>e.date===ds), dow=(first+d-1)%7;
+    h+=`<div class="d ${ds===todayStr?'today':''} ${dow===0?'sun':''}" title="${es.map(e=>esc(e.tag+' · '+e.label)).join('\n')}"><b>${d}</b>${es.length?`<span class="ev">${es.slice(0,3).map(e=>`<i style="background:${KIND_COLOR[e.kind]}"></i>`).join('')}</span>`:''}</div>`;
+  }
+  return h+'</div>';
+}
+
+/* ---------- 대시보드 그리드 ---------- */
+const MOBILE = window.innerWidth < 700;
+const LAYOUT_KEY = MOBILE ? 'hub_layout_m' : 'hub_layout';
+let grid;
+function widgetEl(id, opt){
+  const w=WIDGETS[id]; const el=document.createElement('div');
+  el.className='grid-stack-item'; el.setAttribute('gs-id',id);
+  ['x','y','w','h'].forEach(k=>{ if(opt[k]!=null) el.setAttribute('gs-'+k, opt[k]); });
+  el.setAttribute('gs-min-w',MOBILE?1:2); el.setAttribute('gs-min-h',2);
+  el.innerHTML=`<div class="grid-stack-item-content">
+    <div class="w-head"><h3>${w.title}<span class="src">${w.src}</span></h3>${w.view?`<a class="more" href="#app/${w.view}">전체 보기</a>`:''}<button class="w-x" data-remove="${id}" title="카드 숨기기">✕</button></div>
+    <div class="w-body" data-body="${id}">${w.render()}</div></div>`;
+  return el;
+}
+const currentIds = () => grid.getGridItems().map(el=>el.getAttribute('gs-id'));
+function saveLayout(){ if(!grid) return; save(LAYOUT_KEY, JSON.stringify(grid.save(false).map(n=>({id:n.id,x:n.x,y:n.y,w:n.w,h:n.h})))); }
+function buildGrid(layout){
+  if(grid){ grid.removeAll(true); }
+  else{
+    grid = GridStack.init(Object.assign({ cellHeight:84, margin:8, float:false, animate:true, handle:'.w-head', resizable:{handles:'se'}, draggable:{cancel:'a,button,input,textarea'} },
+      MOBILE ? { column:1 } : { columnOpts:{ breakpointForWindow:true, breakpoints:[{w:1100,c:6}] } }), '#grid');
+    grid.on('change', saveLayout);
+  }
+  if(MOBILE) layout = layout.slice().sort((a,b)=>(a.y-b.y)||(a.x-b.x)).map((it,i,arr)=>({id:it.id, x:0, w:1, h:it.h, y:arr.slice(0,i).reduce((s,o)=>s+o.h,0)}));
+  grid.batchUpdate();
+  layout.filter(it=>WIDGETS[it.id]).forEach(it=>{ const el=widgetEl(it.id,it); $('grid').appendChild(el); grid.makeWidget(el); });
+  grid.batchUpdate(false);
+}
+function addWidget(id){ const w=WIDGETS[id]; const el=widgetEl(id,{w:MOBILE?1:w.w,h:w.h}); $('grid').appendChild(el); grid.makeWidget(el,{id, w:MOBILE?1:w.w, h:w.h, minW:MOBILE?1:2, minH:2, autoPosition:true}); saveLayout(); }
+function removeWidget(id){ const el=grid.getGridItems().find(e=>e.getAttribute('gs-id')===id); if(el){ grid.removeWidget(el); saveLayout(); } }
+function refreshAll(){ document.querySelectorAll('[data-body]').forEach(b=>{ const id=b.dataset.body; if(id==='memo' && b.querySelector('textarea')) return; b.innerHTML=WIDGETS[id].render(); }); }
+
+/* ---------- 카드 추가 패널 ---------- */
+let drawerGroup='전체';
+function renderDrawer(){
+  $('drawerTabs').innerHTML=GROUPS.map(g=>`<button class="${g===drawerGroup?'on':''}" data-group="${g}">${g}</button>`).join('');
+  const on=new Set(currentIds());
+  $('drawerOpts').innerHTML=Object.entries(WIDGETS).filter(([,w])=>drawerGroup==='전체'||w.src===drawerGroup).map(([id,w])=>
+    `<div class="opt"><div class="ic" style="background:${w.bg}">${w.icon}</div><div class="t"><b>${w.title}</b><small>${w.src} · ${w.desc}</small></div><button class="switch ${on.has(id)?'on':''}" data-toggle="${id}" aria-label="${w.title} 표시"></button></div>`).join('')
+    + '<p class="hint" style="margin-top:14px">가계부 · 할 일 카드는 다음 단계에서 각 앱과 연결해 추가할 예정이에요.</p>';
+}
+function openDrawer(o){ document.body.classList.toggle('drawer-open',o); if(o) renderDrawer(); }
+
+/* ---------- 데이터 받기 (기존 화면 → 대시보드) ---------- */
+let loggedOut = false, updTimer = null;
+function pull(){
+  const w = fw(); if(!w || !w.document || !w.document.body) return;
+  const ov = w.document.getElementById('authOverlay');
+  loggedOut = !!(ov && getComputedStyle(ov).display!=='none' && w.document.getElementById('authCard') && getComputedStyle(w.document.getElementById('authCard')).display!=='none');
+  $('loginNotice').style.display = loggedOut && page==='dashboard' ? 'flex' : 'none';
+  if(typeof w.hubSummary === 'function'){ try{ S = w.hubSummary(); }catch(e){ console.warn('요약 데이터 오류', e); } }
+  if(S && S.loaded){
+    const next = S.els.find(e=>e.redeemdate && e.redeemdate>=S.today);
+    const nd = next ? dday(next.redeemdate) : null;
+    const meetN = S.els.filter(e=>e.meet===true).length, priced = S.els.filter(e=>e.meet!=null).length;
+    $('heroLine').innerHTML = `진행중 ELS <b>${S.elsCount}건</b>${nd!=null?` · 다음 조기상환 평가 <b>${nd===0?'오늘':'D-'+nd}</b>`:''}${priced?` · 지금 시세로 충족 <b>${meetN}/${priced}건</b>`:''} · 대출 월 상환 <b>${short(S.loanMonthly)}</b>`;
+    $('pillNet').innerHTML = `순자산 <b>${short(S.netWorth)}</b>`;
+    const ec=$('navElsCnt'); ec.textContent=S.elsCount; ec.style.display=S.elsCount?'':'none';
+    $('sideStatus').textContent = S.today + ' 기준';
+    $('topAsof').textContent = '';
+  } else if(loggedOut){ $('heroLine').textContent = '로그인하면 자산 요약이 여기에 나와요.'; $('sideStatus').textContent='로그인 필요'; }
+  const pricedAny = S && Object.values(S.stocks||{}).some(p=>p.price!=null||p.prevClose!=null);
+  $('pillPrice').innerHTML = pricedAny ? `시세 <b>${S.priceLabel}</b> 기준` : '시세 <b>불러오는 중</b>';
+  refreshAll();
+}
+window.__assetHub = { update(){ clearTimeout(updTimer); updTimer = setTimeout(pull, 120); } };
+frame.addEventListener('load', ()=>{ pull(); });
+setInterval(pull, 15000);   // 혹시 알림을 놓쳐도 15초마다 다시 읽음
+
+/* ---------- 화면 전환 ---------- */
+let page = 'dashboard';
+const VIEW_TITLE = { overall:'종합', els:'ELS', loan:'대출', realestate:'부동산', pension:'연금' };
+function route(){
+  const h=(location.hash||'#dashboard').slice(1), [p,view]=h.split('/');
+  page = p==='app' ? 'app' : 'dashboard';
+  $('page-dashboard').classList.toggle('on', page==='dashboard');
+  frame.classList.toggle('off', page!=='app');
+  $('content').classList.toggle('app-mode', page==='app');
+  document.querySelectorAll('.nav a[data-page]').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+h || (page==='dashboard'&&a.dataset.page==='dashboard')));
+  $('pageTitle').textContent = page==='app' ? '통합자산관리 · '+(VIEW_TITLE[view]||'') : '대시보드';
+  if(page==='app'){ const w=fw(); const go=()=>{ try{ if(w.switchView) w.switchView(view||'els'); }catch(e){} };
+    if(w && w.switchView && w.document.readyState==='complete') go(); else frame.addEventListener('load', go, {once:true}); }
+  $('loginNotice').style.display = loggedOut && page==='dashboard' ? 'flex' : 'none';
+  document.body.classList.remove('side-open');
+  window.scrollTo(0,0);
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-remove],[data-toggle],[data-group],[data-cal],.nav-sec-h');
+  if(!t) return;
+  if(t.dataset.remove){ removeWidget(t.dataset.remove); }
+  else if(t.dataset.toggle){ const id=t.dataset.toggle; currentIds().includes(id)?removeWidget(id):addWidget(id); renderDrawer(); }
+  else if(t.dataset.group){ drawerGroup=t.dataset.group; renderDrawer(); }
+  else if(t.dataset.cal){ calMonth=new Date(calMonth.getFullYear(), calMonth.getMonth()+Number(t.dataset.cal), 1); const b=document.querySelector('[data-body="calendar"]'); if(b) b.innerHTML=calendarHTML(); }
+  else if(t.classList.contains('nav-sec-h')){ t.parentElement.classList.toggle('closed'); }
+});
+document.addEventListener('input',e=>{ if(e.target.id==='memoBox') save('hub_memo',e.target.value); });
+$('addCardBtn').onclick=()=>openDrawer(true);
+$('drawerClose').onclick=()=>openDrawer(false);
+$('drawerBg').onclick=()=>{ openDrawer(false); document.body.classList.remove('side-open'); };
+$('menuBtn').onclick=()=>document.body.classList.toggle('side-open');
+$('loginBtn').onclick=()=>{ location.hash='#app/els'; };
+$('resetBtn').onclick=()=>{ if(confirm('대시보드 카드 배치를 처음 상태로 되돌릴까요?')){ buildGrid(DEFAULT_LAYOUT); saveLayout(); } };
+$('refreshBtn').onclick=async ()=>{ const w=fw(); if(!w||!w.refreshFromSheet) return; $('refreshIc').classList.add('spin');
+  try{ await w.refreshFromSheet(); if(w.refreshCashAssets) await w.refreshCashAssets(); }catch(e){} $('refreshIc').classList.remove('spin'); pull(); };
+// 다크모드: 이 화면과 끼워 넣은 기존 화면을 같이 바꿈 (설정은 기존 화면과 공유)
+$('themeBtn').onclick=()=>{ const dark = document.documentElement.dataset.theme!=='dark';
+  if(dark) document.documentElement.dataset.theme='dark'; else document.documentElement.removeAttribute('data-theme');
+  const w=fw(); try{ const tb=w.document.getElementById('themeToggle'); const fd=w.document.documentElement.getAttribute('data-theme')==='dark'; if(tb && fd!==dark) tb.click(); else save('els_theme', dark?'dark':'light'); }catch(e){ save('els_theme', dark?'dark':'light'); } };
+window.addEventListener('hashchange',route);
+window.addEventListener('keydown',e=>{ if(e.key==='Escape') openDrawer(false); });
+
+/* ---------- 시작 ---------- */
+let saved=null; try{ saved=JSON.parse(load(LAYOUT_KEY,'null')); }catch(e){}
+buildGrid(Array.isArray(saved)&&saved.length ? saved : DEFAULT_LAYOUT);
+route();
+</script>
+</body>
+</html>

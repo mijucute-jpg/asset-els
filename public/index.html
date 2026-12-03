@@ -27,6 +27,7 @@
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>(function(){try{var f=localStorage.getItem('els_font'); if(f) document.documentElement.setAttribute('data-font',f);}catch(e){} var d='modern'; try{d=localStorage.getItem('els_design')||'modern';}catch(e){} var H=document.documentElement; if(['paper','excel'].indexOf(d)>=0){H.setAttribute('data-skin',d); H.setAttribute('data-design','modern');} else H.setAttribute('data-design',d);})();</script>
+<script>(function(){try{if(/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('embed');}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('els_theme')==='dark') document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <style>
 
@@ -988,6 +989,10 @@ html[data-skin="excel"][data-theme="dark"] #designSelect, html[data-skin="excel"
 .fl .fw-c select, .fl .fw-d select, .fl .fw-e select, .fl .fw-cy select{padding-left:8px; padding-right:2px; background-position:right 3px center; background-size:12px;}
 .fl .fw-a input, .fl .fw-b input{padding-left:8px; padding-right:4px;} .fw-full{width:100%; flex:1 1 100% !important;}
 @media (max-width:640px){ .fw-xl{width:100%;} .fl .fw-xs, .fl .fw-s, .fl .fw-m, .fl .fw-l{width:calc(50% - 6px);} }
+/* ===== 새 디자인 버전(hub.html) 안에 끼워 넣을 때: 자체 상단바 숨김 ===== */
+html.embed .topbar{display:none !important;}
+html.embed .wrap{padding-top:14px !important;}
+html.embed #viewModeBtn, html.embed .vm-float{display:none !important;}
 </style>
 </head>
 <body>
@@ -1499,6 +1504,7 @@ async function refreshFromSheet(){
   }
   render();
   refreshPrices();
+  notifyHub();
 }
 async function refreshLoans(){
   try{
@@ -1834,6 +1840,7 @@ function renderOverallView(){
   odScheduleUpcoming = scheduleItems.filter(s=>s.date>=today);
   odScheduleExpanded = false;
   renderOdSchedule();
+  notifyHub();
 }
 const OD_SCHEDULE_PAGE = 5;
 let odScheduleUpcoming = [];
@@ -1972,6 +1979,7 @@ async function refreshPrices(mode){
       (missing.length ? ` (미확인: ${missing.join(', ')})` : '');
     renderTable();
     if(currentView==='els' && typeof renderMobile==='function') renderMobile();   // 모바일 카드에도 하락률·낙인 반영
+    notifyHub();
     if($('overlay').classList.contains('show')) updateAssetLive();
   }catch(e){
     $('priceSyncTime').textContent = priceLabel() + ' 조회 실패';
@@ -3502,15 +3510,62 @@ $('authSubmitBtn').addEventListener('click', async ()=>{
   catch(e){ showAuthOverlay('로그인에 실패했습니다: ' + (e && e.message ? e.message : e)); }
   finally{ $('authSubmitBtn').disabled = false; }
 });
+/* ===== 새 디자인 버전(hub.html) 연동: 요약 데이터 제공 + 데이터가 바뀌면 알림 ===== */
+const IS_EMBED = document.documentElement.classList.contains('embed');
+function notifyHub(){ if(!IS_EMBED) return; try{ if(window.parent && window.parent.__assetHub) window.parent.__assetHub.update(); }catch(e){} }
+window.hubSummary = function(){
+  const today = localTodayStr();
+  const loanList = activeLoans();
+  const cashSum = cashAssets.reduce((s,c)=>s+(Number(c['금액'])||0),0);
+  const elsOngoing = entries.filter(e=>(e.status||'진행중')==='진행중');
+  const elsPrincipal = elsOngoing.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const elsProfit = elsOngoing.reduce((s,e)=>s+(applyTax(e, expectedProfit(e))||0),0);
+  const reAppraisal = realEstateWatchlist.reduce((s,w)=>s+(Number(w['평가액'])||0),0);
+  const reJeonse = realEstateWatchlist.reduce((s,w)=>s+(Number(w['전세보증금'])||0),0);
+  const reGeunjeodang = realEstateWatchlist.reduce((s,w)=>s+(Number(w['근저당'])||0),0);
+  const balances = loanList.map(l=>loanBalance(l).balance);
+  const loanTotal = balances.reduce((s,b)=>s+b,0);
+  const loanMonthly = loanList.reduce((s,l)=>{ const mb = monthlyBreakdown(l); return s + (mb ? mb.payment : 0); },0);
+  const totalAsset = elsPrincipal + reAppraisal + cashSum;
+  const totalDebt = loanTotal + reJeonse + reGeunjeodang;
+  const els = elsOngoing.map(e=>{
+    const assets = [1,2].map(n=>{ const name=e['a'+n+'_name']; if(!name) return null; const k=knockinInfo(e,n); const live=priceCache[name];
+      return { name, ratio: k&&k.ratio!=null ? k.ratio : null, room: k ? k.room : null, price: live&&refPrice(live)!=null ? Number(refPrice(live)) : null, below: isPriceBelowNextBarrier(e, name, e['a'+n+'_price']) }; }).filter(Boolean);
+    const priced = assets.some(a=>a.price!=null);
+    return { id:e.id, owner:e.owner||'', broker:e.broker||'', amount:Number(e.amount)||0, redeemdate:e.redeemdate||'', barrier:nextBarrierPercent(e),
+      profit: applyTax(e, expectedProfit(e))||0, defer: deferCount(e), assets, meet: priced ? !assets.some(a=>a.below) : null,
+      minRoom: assets.reduce((m,a)=>a.room==null?m:Math.min(m,a.room), Infinity) };
+  }).sort((a,b)=>(a.redeemdate||'9').localeCompare(b.redeemdate||'9'));
+  const schedule = [];
+  elsOngoing.forEach(e=>{ if(e.redeemdate) schedule.push({ date:e.redeemdate, kind:'els', tag:'ELS 조기상환', label:[e.owner,e.broker].filter(Boolean).join(' · ')||'ELS' }); });
+  loanList.forEach(l=>{ const label=[l.org,l.owner].filter(Boolean).join(' · ')||'대출'; const np=effectiveNextPayDate(l); if(np) schedule.push({date:np, kind:'loan', tag:'대출 상환일', label});
+    if(l.enddate && (l.status||'진행중')==='진행중') schedule.push({date:l.enddate, kind:'loanend', tag:'대출 만기일', label}); });
+  schedule.sort((a,b)=>a.date.localeCompare(b.date));
+  const stocks = {};
+  elsOngoing.forEach(e=>[1,2].forEach(n=>{ const name=e['a'+n+'_name']; if(name && !stocks[name]){ const live=priceCache[name]||null; stocks[name] = live ? { price: live.price!=null?Number(live.price):null, prevClose: live.prevClose!=null?Number(live.prevClose):null } : {}; } }));
+  return {
+    today, loaded: entries.length>0 || loanEntries.length>0, cashLoaded: cashAssets.length>0, priceLabel: priceLabel(),
+    totalAsset, totalDebt, netWorth: totalAsset-totalDebt,
+    alloc: [ {label:'ELS', value:elsPrincipal}, {label:'부동산', value:reAppraisal}, {label:'현금성', value:cashSum} ],
+    elsCount: elsOngoing.length, elsPrincipal, elsProfit, els,
+    loans: loanList.map((l,i)=>({ org:l.org||'', owner:l.owner||'', purpose:l.purpose||'', rate:Number(l.rate)||0, balance:balances[i], next:effectiveNextPayDate(l)||'' })),
+    loanTotal, loanMonthly,
+    realestate: realEstateWatchlist.map(w=>({ name:w['단지명']||'', appraisal:Number(w['평가액'])||0, buy:Number(w['매수금액'])||0 })),
+    schedule: schedule.filter(s=>s.date>=today),
+    stocks
+  };
+};
 let dashboardStarted = false;
 window.fbReady.then(()=>{
   window.FBAPI.onUser((state)=>{
     if(state.ok){
       hideAuthOverlay();
-      if(!dashboardStarted){ dashboardStarted = true; startDashboard(); }
+      if(!dashboardStarted){ dashboardStarted = true; startDashboard(); if(IS_EMBED){ refreshCashAssets().then(notifyHub); } }
+      notifyHub();
     }else{
       dashboardStarted = false;
       showAuthOverlay(state.message || '');
+      notifyHub();
     }
   });
 }).catch((e)=>{ showAuthOverlay('Firebase 설정을 확인해주세요 (public/firebase-config.js): ' + (e && e.message ? e.message : e)); });
