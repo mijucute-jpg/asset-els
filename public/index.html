@@ -865,7 +865,10 @@ html[data-design="doc"] .viewswitch .btn.active::after{bottom:-2px; height:4px;}
 html[data-skin="excel"]:not([data-theme="dark"]){--paper:#FFFFFF; --card:#FFFFFF; --card-strong:#FFFFFF; --card-row:#FFFFFF; --ink:#1F1F1F; --ink-soft:#444444; --ink-faint:#777777; --line:#D0D0D0; --line-soft:#E4E4E4; --teal:#217346; --teal-soft:#E2F0E8; --oy-head-bg:#F2F2F2; --oy-head-bg2:#F2F2F2; --chip-flat-bg:#EDEDED; --btn-primary-bg:#217346; --btn-primary-fg:#FFFFFF; --shadow:none;}
 html[data-skin="excel"] body{letter-spacing:0;}
 html[data-skin="excel"] body{font-size:13px; padding:0 0 40px !important; background-color:#fff; background-image:linear-gradient(#E6E6E6 1px,transparent 1px),linear-gradient(90deg,#E6E6E6 1px,transparent 1px); background-size:96px 24px;}
-html[data-skin="excel"] .wrap{max-width:none; padding:0 14px;}
+html[data-skin="excel"] .wrap{max-width:1428px; padding:0 14px; margin:0 auto;}
+/* 초록 리본(상단바)은 화면 끝까지 칠하고, 내용만 1400px (그림자로 칠해서 가로 스크롤 안 생김) */
+html[data-skin="excel"] .topbar{box-shadow:0 0 0 100vmax #217346; clip-path:inset(0 -100vmax);}
+html[data-skin="excel"][data-theme="dark"] .topbar{box-shadow:0 0 0 100vmax #185C37;}
 html[data-skin="excel"] .topbar{background:#217346; margin:0 -14px 14px; padding:8px 14px 0; border:none; align-items:flex-end; gap:10px 24px;}
 html[data-skin="excel"] .hero h1{color:#fff; font-size:15px; font-weight:700; -webkit-text-fill-color:#fff; padding-bottom:8px;}
 html[data-skin="excel"] .hero h1::before{content:'▦ '; opacity:.85;}
