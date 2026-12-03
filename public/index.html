@@ -370,6 +370,7 @@ td .assets-in .ap-list{flex:1 1 auto; min-width:0;}
 .ap-more{border-radius:8px !important;}
 .m-assets .ap-more{position:static; transform:none; display:block; width:100%; height:auto; margin-top:4px; padding:5px 0; font-size:11px; border:1px dashed var(--line); border-radius:8px;}
 .m-assets .ap-more-t{display:inline;}
+.stat .stat-sub{font-size:11px; color:var(--ink-faint); margin-top:4px; font-weight:400; letter-spacing:0; word-break:keep-all; line-height:1.35;}
 .ki-up{color:var(--teal);}
 .ki-dn{color:var(--amber);}
 .ki-dn2{color:var(--rose);}
@@ -2425,12 +2426,16 @@ function renderStats(){
     `<div class="stat"><div class="label">${y} 예상수익</div><div class="value num teal">${fmt(expByYear[y])}</div></div>`
   ).join('');
   const totalExpected = Object.values(expByYear).reduce((s,v)=>s+v,0);
+  // 자산 + 예상수익, 마지막 조기상환월(진행중 중 가장 늦은 조기상환일)
+  const lastRedeem = list.filter(e=>(e.status||'진행중')==='진행중' && e.redeemdate).map(e=>e.redeemdate).sort().pop();
+  const lastRedeemTxt = lastRedeem ? (()=>{ const d=new Date(lastRedeem); return isNaN(d) ? '' : `마지막 조기상환 ${d.getFullYear()}년 ${d.getMonth()+1}월`; })() : '';
   $('statBar').innerHTML = `
     <div class="stat m-hide"><div class="label">건수</div><div class="value num">${list.length}건</div></div>
     <div class="stat"><div class="label">총 투자금</div><div class="value num">${fmt(totalAmount)}</div></div>
     <div class="stat m-hide"><div class="label">자산 투자금</div><div class="value num">${fmt(assetAmount)}</div></div>
     <div class="stat m-hide"><div class="label">대출 투자금</div><div class="value num ${loanAmount>0?'rose':''}">${fmt(loanAmount)}</div></div>
     <div class="stat"><div class="label">총 예상수익 합계</div><div class="value num teal">${fmt(totalExpected)}</div></div>
+    <div class="stat"><div class="label">자산 + 예상수익</div><div class="value num">${fmt(assetAmount + totalExpected)}</div>${lastRedeemTxt?`<div class="stat-sub">${lastRedeemTxt}</div>`:''}</div>
     ${yearStats}
   `;
 }
