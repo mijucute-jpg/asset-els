@@ -889,6 +889,9 @@ html[data-skin="excel"] table{border-collapse:collapse;}
 /* 연도별 예상수익: 칸 너비 동일, 묶음 제목 굵게 */
 #ownerYearWrap .oy-table-split{table-layout:fixed;}
 #ownerYearWrap .oy-table-split th.oy-ownercol{width:88px;}
+/* 두 줄을 합친 '명의'·'합계' 헤더는 세로 가운데 정렬 (병합된 칸으로 보이게) */
+html #elsView #ownerYearWrap .oy-table-split thead th[rowspan]{vertical-align:middle !important; text-align:center !important; border-bottom:1px solid var(--line) !important;}
+html[data-design="doc"]:not([data-skin="excel"]) #elsView #ownerYearWrap .oy-table-split thead th[rowspan]{border-bottom:1px solid var(--ink) !important;}
 html #elsView #ownerYearWrap .oy-table-split thead tr:first-child th.oy-grp{font-weight:800 !important; color:var(--ink) !important; font-size:12px !important; font-style:normal !important;}
 html:not([data-skin="excel"]) #elsView .oy-table th:not(:first-child), html:not([data-skin="excel"]) #elsView .oy-table td:not(:first-child){border-left:1px solid var(--line) !important;}
 html:not([data-skin="excel"]) #elsView .oy-table-split thead tr:last-child th:first-child{border-left:1px solid var(--line) !important;}
