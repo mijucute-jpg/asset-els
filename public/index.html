@@ -885,6 +885,10 @@ html[data-skin="excel"] .oy-title{font-size:13px; font-weight:700; color:#217346
 html[data-skin="excel"] .oy-title::before{display:none !important;}
 html[data-skin="excel"] .ownerYearWrap{padding:10px 12px 12px;}
 html[data-skin="excel"] table{border-collapse:collapse;}
+/* ELS 탭 표: 칸 구분 세로선 (엑셀 모드는 자체 테두리 사용) */
+html:not([data-skin="excel"]) #elsView .oy-table th:not(:first-child), html:not([data-skin="excel"]) #elsView .oy-table td:not(:first-child){border-left:1px solid var(--line) !important;}
+html:not([data-skin="excel"]) #elsView .oy-table-split thead tr:last-child th:first-child{border-left:1px solid var(--line) !important;}
+html:not([data-skin="excel"]) #elsView .oy-table-split th[rowspan], html:not([data-skin="excel"]) #elsView .oy-table-split td.oy-owner{border-right:none !important;}
 html[data-skin="excel"] thead th, html[data-skin="excel"] .oy-table th, html[data-skin="excel"] .oy-table-split thead tr:first-child th, html[data-skin="excel"] .oy-table-split thead tr:last-child th{background:#F2F2F2 !important; color:#222; font-weight:600; font-size:12px; border:1px solid #C8C8C8 !important; padding:5px 8px !important; text-transform:none; text-align:center;}
 html[data-skin="excel"] tbody td, html[data-skin="excel"] .oy-table td, html[data-skin="excel"] .oy-table-split td{border:1px solid #D4D4D4 !important; background:#fff !important; padding:4px 8px !important; font-size:12.5px;}
 html[data-skin="excel"] tbody tr:hover td{background:#E8F2EC !important;}
@@ -1043,7 +1047,7 @@ html[data-skin="excel"][data-theme="dark"] #designSelect, html[data-skin="excel"
     <div class="ownerYearWrap" id="ownerMonthWrap"></div>
     <div class="ownerYearWrap" id="principalWrap"></div>
     <div class="ownerYearWrap">
-      <div class="oy-title">명의별 수익 비중 · 월별 추이<span class="oy-sub oy-desc">왼쪽은 명의별 예상수익 비중, 오른쪽은 월별 합계를 명의별로 나눠 표시 · 세전/세후 토글에 맞춰 함께 바뀝니다</span></div>
+      <div class="oy-title">수익비중 월별추이<span class="oy-sub oy-desc">왼쪽은 명의별 예상수익 비중, 오른쪽은 월별 합계를 명의별로 나눠 표시 · 세전/세후 토글에 맞춰 함께 바뀝니다</span></div>
       <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:stretch;">
         <div style="flex:1 1 0; min-width:0;">
           <div style="position:relative; height:230px;">
@@ -2588,7 +2592,7 @@ function renderOwnerYearSummary(){
   const yearSubHeadRow = ACCTS.map((a,ai)=>yearList.map((y,yi)=>`<th class="oy-acctlabel${(yi===0&&ai>0)?' oy-groupdiv':''}">${y}</th>`).join('')).join('');
   const totalRowCells = ACCTS.map((acct,ai)=>yearList.map((y,yi)=>`<td class="num oy-acctnum${(yi===0&&ai>0)?' oy-groupdiv':''}">${fmt(colTotals[acct][y])}</td>`).join('')).join('');
   wrap.innerHTML = `
-    <div class="oy-title">명의별 · 연도별 예상수익<span class="oy-sub oy-desc">진행중=현재 조기상환 예정일 기준 예상수익, 완료=확정수익 · 조기상환일이 속한 연도 기준 · ISA/일반 계좌 구분</span></div>
+    <div class="oy-title">연도별 예상수익<span class="oy-sub oy-desc">진행중=현재 조기상환 예정일 기준 예상수익, 완료=확정수익 · 조기상환일이 속한 연도 기준 · ISA/일반 계좌 구분</span></div>
     <div class="oy-scroll">
       <table class="oy-table oy-table-split">
         <thead>
@@ -2747,7 +2751,7 @@ function renderOwnerMonthSummary(){
   const headCells = monthList.map(m=>`<th>${m}</th>`).join('');
   const totalCells = monthList.map(m=>`<td class="num oy-acctnum">${fmt(colTotals[m])}</td>`).join('');
   wrap.innerHTML = `
-    <div class="oy-title">명의별 · 월별 예상수익<span class="oy-sub oy-desc">진행중=현재 조기상환 예정일 기준 예상수익, 완료=확정수익 · 조기상환일이 속한 월 기준</span></div>
+    <div class="oy-title">월별 예상수익<span class="oy-sub oy-desc">진행중=현재 조기상환 예정일 기준 예상수익, 완료=확정수익 · 조기상환일이 속한 월 기준</span></div>
     <div class="oy-scroll">
       <table class="oy-table">
         <thead><tr><th>명의</th>${headCells}<th>합계</th></tr></thead>
@@ -2826,7 +2830,7 @@ function renderOwnerMonthPrincipal(){
 
   wrap.innerHTML = `
     <div class="oy-title-row">
-      <div class="oy-title">명의별 · 계좌별 · 월별 상환예정 원금+이자<span class="oy-sub oy-desc">조기상환(예정)일이 속한 월 기준 · 원금+수익(세전/세후 토글 반영) 합계 · 계좌별로 데이터가 있는 달만 표시</span></div>
+      <div class="oy-title">월별 상환 원금 + 이자<span class="oy-sub oy-desc">조기상환(예정)일이 속한 월 기준 · 원금+수익(세전/세후 토글 반영) 합계 · 계좌별로 데이터가 있는 달만 표시</span></div>
       <button type="button" class="oy-toggle-btn" id="principalToggleBtn">${principalExpanded ? '▲ 접기' : '▼ 펼치기'}</button>
     </div>
     <div class="oy-collapse-body${principalExpanded ? ' open' : ''}" id="principalBody">
