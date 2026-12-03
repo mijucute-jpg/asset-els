@@ -26,8 +26,8 @@
 <link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<script>(function(){try{var f=localStorage.getItem('els_font'); if(f) document.documentElement.setAttribute('data-font',f);}catch(e){} var d='modern'; try{d=localStorage.getItem('els_design')||'modern';}catch(e){} var H=document.documentElement; if(['paper','excel'].indexOf(d)>=0){H.setAttribute('data-skin',d); H.setAttribute('data-design','modern');} else H.setAttribute('data-design',d);})();</script>
-<script>(function(){try{if(/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('embed');}catch(e){}})();</script>
+<script>(function(){try{var f=localStorage.getItem('els_font'); if(f) document.documentElement.setAttribute('data-font',f);}catch(e){} var d='modern'; try{d=localStorage.getItem('els_design')||'modern';}catch(e){} var H=document.documentElement; if(/[?&]embed=1\b/.test(location.search)) return; if(['paper','excel'].indexOf(d)>=0){H.setAttribute('data-skin',d); H.setAttribute('data-design','modern');} else H.setAttribute('data-design',d);})();</script>
+<script>(function(){try{if(/[?&]embed=1\b/.test(location.search)){var H=document.documentElement; H.classList.add('embed'); H.setAttribute('data-design','modern'); H.removeAttribute('data-skin');}}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('els_theme')==='dark') document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <style>
 
@@ -991,8 +991,39 @@ html[data-skin="excel"][data-theme="dark"] #designSelect, html[data-skin="excel"
 @media (max-width:640px){ .fw-xl{width:100%;} .fl .fw-xs, .fl .fw-s, .fl .fw-m, .fl .fw-l{width:calc(50% - 6px);} }
 /* ===== 새 디자인 버전(hub.html) 안에 끼워 넣을 때: 자체 상단바 숨김 ===== */
 html.embed .topbar{display:none !important;}
-html.embed .wrap{padding-top:14px !important;}
 html.embed #viewModeBtn, html.embed .vm-float{display:none !important;}
+/* --- '대시보드' 디자인: hub.html 과 같은 색·모양, 화면 너비 전체 사용 --- */
+html.embed{
+  --paper:#F3F2FA; --card:#FFFFFF; --card-strong:#FFFFFF; --card-row:#FFFFFF;
+  --ink:#1D1B2E; --ink-soft:#4A4766; --ink-faint:#8A87A3;
+  --line:#EBE9F5; --line-soft:#F4F3FA;
+  --oy-head-bg:#F7F6FC; --oy-head-bg2:#F4F2FC; --oy-stripe:#FFFFFF; --chip-flat-bg:#EEECF8;
+  --btn-primary-bg:#6B4FE0; --btn-primary-fg:#FFFFFF;
+  --hub-accent:#6B4FE0; --hub-accent-soft:#ECE8FD;
+  --shadow:0 1px 2px rgba(30,25,70,.04), 0 6px 20px rgba(30,25,70,.05);
+  --radius:18px;
+}
+html.embed[data-theme="dark"]{
+  --paper:#121120; --card:#1B1A2C; --card-strong:#24223A; --card-row:#1B1A2C;
+  --ink:#EEEDF7; --ink-soft:#BCB9D3; --ink-faint:#8481A1;
+  --line:#2A283F; --line-soft:#232136;
+  --oy-head-bg:#232136; --oy-head-bg2:#232136; --oy-stripe:#1B1A2C; --chip-flat-bg:#232136;
+  --btn-primary-bg:#8F78F3; --btn-primary-fg:#FFFFFF;
+  --hub-accent:#8F78F3; --hub-accent-soft:#2B2550;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  --overlay-tint:rgba(18,17,32,.78);
+}
+html.embed body{padding:22px 24px 48px !important; background:var(--paper) !important;}
+html.embed .wrap{max-width:none !important; padding-top:0 !important;}
+html.embed .stat, html.embed .ownerYearWrap, html.embed .tablewrap, html.embed .toolbar, html.embed .hero-net, html.embed .barwrap, html.embed .od-cat, html.embed .m-item, html.embed .m-summary-card{border-radius:18px !important; border-color:var(--line) !important; box-shadow:var(--shadow) !important; background:var(--card) !important;}
+html.embed .oy-title::before{background:var(--hub-accent) !important;}
+html.embed .btn-primary, html.embed .btn.btn-primary{background:var(--hub-accent) !important; border-color:var(--hub-accent) !important; color:#fff !important;}
+html.embed .stab-btn.active{color:var(--hub-accent);}
+html.embed .od-toolbar .pill-btn.active{color:var(--hub-accent) !important;}
+html.embed .field input:focus, html.embed .field select:focus, html.embed .field textarea:focus{border-color:var(--hub-accent) !important; box-shadow:0 0 0 3px var(--hub-accent-soft) !important;}
+html.embed .modal{border-radius:22px !important;}
+html.embed tbody tr:hover td{background:var(--line-soft) !important;}
+@media(max-width:640px){ html.embed body{padding:14px 12px 40px !important;} }
 </style>
 </head>
 <body>
