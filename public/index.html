@@ -25,6 +25,7 @@
 <link href="https://hangeul.pstatic.net/hangeul_static/css/nanum-gothic.css" rel="stylesheet">
 <link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>(function(){try{var f=localStorage.getItem('els_font'); if(f) document.documentElement.setAttribute('data-font',f);}catch(e){} var d='modern'; try{d=localStorage.getItem('els_design')||'modern';}catch(e){} var H=document.documentElement; if(/[?&]embed=1\b/.test(location.search)) return; if(d==='hub'){H.setAttribute('data-design','modern');} else if(['paper','excel'].indexOf(d)>=0){H.setAttribute('data-skin',d); H.setAttribute('data-design','modern');} else H.setAttribute('data-design',d);})();</script>
 <script>(function(){try{if(/[?&]embed=1\b/.test(location.search)){var H=document.documentElement; H.classList.add('embed'); H.classList.add('hubskin'); H.setAttribute('data-design','modern'); H.removeAttribute('data-skin');}}catch(e){}})();</script>
@@ -370,6 +371,10 @@ td .assets-in .ap-list{flex:1 1 auto; min-width:0;}
 .ap-more{border-radius:8px !important;}
 .m-assets .ap-more{position:static; transform:none; display:block; width:100%; height:auto; margin-top:4px; padding:5px 0; font-size:11px; border:1px dashed var(--line); border-radius:8px;}
 .m-assets .ap-more-t{display:inline;}
+.stats .stat{cursor:grab; -webkit-user-select:none; user-select:none;}
+.stats .stat:active{cursor:grabbing;}
+.stat-ghost{opacity:.35;}
+.stat-chosen{box-shadow:0 10px 28px rgba(16,24,40,.16) !important;}
 .stat .stat-sub{font-size:11px; color:var(--ink-faint); margin-top:4px; font-weight:400; letter-spacing:0; word-break:keep-all; line-height:1.35;}
 .ki-up{color:var(--teal);}
 .ki-dn{color:var(--amber);}
@@ -2404,12 +2409,13 @@ function renderStats(){
     const totalCost = list.reduce((s,e)=>s+loanCost(e),0);
     const totalNet = totalProfit - totalCost;
     $('statBar').innerHTML = `
-      <div class="stat"><div class="label">건수</div><div class="value num">${list.length}건</div></div>
-      <div class="stat"><div class="label">총 투자금</div><div class="value num">${fmt(totalAmount)}</div></div>
-      <div class="stat"><div class="label">예상/확정수익 합계</div><div class="value num teal">${fmt(totalProfit)}</div></div>
-      <div class="stat"><div class="label">대출비용 합계</div><div class="value num rose">${totalCost ? '-'+fmt(totalCost) : fmt(totalCost)}</div></div>
-      <div class="stat"><div class="label">순수익(대비) 합계</div><div class="value num ${totalNet>=0?'teal':'rose'}">${fmt(totalNet)}</div></div>
+      <div class="stat" data-key="count"><div class="label">건수</div><div class="value num">${list.length}건</div></div>
+      <div class="stat" data-key="total"><div class="label">총 투자금</div><div class="value num">${fmt(totalAmount)}</div></div>
+      <div class="stat" data-key="profit"><div class="label">예상/확정수익 합계</div><div class="value num teal">${fmt(totalProfit)}</div></div>
+      <div class="stat" data-key="cost"><div class="label">대출비용 합계</div><div class="value num rose">${totalCost ? '-'+fmt(totalCost) : fmt(totalCost)}</div></div>
+      <div class="stat" data-key="net"><div class="label">순수익(대비) 합계</div><div class="value num ${totalNet>=0?'teal':'rose'}">${fmt(totalNet)}</div></div>
     `;
+    applyStatOrder();
     return;
   }
   const totalConfirmed = list.reduce((s,e)=>s+(applyTax(e,confirmedProfit(e))||0),0);
@@ -2423,22 +2429,46 @@ function renderStats(){
     expByYear[y] = (expByYear[y]||0) + (applyTax(e,expectedProfit(e))||0);
   });
   const yearStats = Object.keys(expByYear).sort().map(y=>
-    `<div class="stat"><div class="label">${y} 예상수익</div><div class="value num teal">${fmt(expByYear[y])}</div></div>`
+    `<div class="stat" data-key="y${y}"><div class="label">${y} 예상수익</div><div class="value num teal">${fmt(expByYear[y])}</div></div>`
   ).join('');
   const totalExpected = Object.values(expByYear).reduce((s,v)=>s+v,0);
   // 자산 + 예상수익, 마지막 조기상환월(진행중 중 가장 늦은 조기상환일)
   const lastRedeem = list.filter(e=>(e.status||'진행중')==='진행중' && e.redeemdate).map(e=>e.redeemdate).sort().pop();
   const lastRedeemTxt = lastRedeem ? (()=>{ const d=new Date(lastRedeem); return isNaN(d) ? '' : `${d.getFullYear()}년${d.getMonth()+1}월기준`; })() : '';
   $('statBar').innerHTML = `
-    <div class="stat m-hide"><div class="label">건수</div><div class="value num">${list.length}건</div></div>
-    <div class="stat"><div class="label">총 투자금</div><div class="value num">${fmt(totalAmount)}</div></div>
-    <div class="stat m-hide"><div class="label">자산 투자금</div><div class="value num">${fmt(assetAmount)}</div></div>
-    <div class="stat m-hide"><div class="label">대출 투자금</div><div class="value num ${loanAmount>0?'rose':''}">${fmt(loanAmount)}</div></div>
-    <div class="stat"><div class="label">총 예상수익 합계</div><div class="value num teal">${fmt(totalExpected)}</div></div>
-    <div class="stat"><div class="label">자산 + 예상수익</div><div class="value num">${fmt(assetAmount + totalExpected)}</div>${lastRedeemTxt?`<div class="stat-sub">${lastRedeemTxt}</div>`:''}</div>
+    <div class="stat m-hide" data-key="count"><div class="label">건수</div><div class="value num">${list.length}건</div></div>
+    <div class="stat" data-key="total"><div class="label">총 투자금</div><div class="value num">${fmt(totalAmount)}</div></div>
+    <div class="stat m-hide" data-key="asset"><div class="label">자산 투자금</div><div class="value num">${fmt(assetAmount)}</div></div>
+    <div class="stat m-hide" data-key="loan"><div class="label">대출 투자금</div><div class="value num ${loanAmount>0?'rose':''}">${fmt(loanAmount)}</div></div>
+    <div class="stat" data-key="expected"><div class="label">총 예상수익 합계</div><div class="value num teal">${fmt(totalExpected)}</div></div>
+    <div class="stat" data-key="assetplus"><div class="label">자산 + 예상수익</div><div class="value num">${fmt(assetAmount + totalExpected)}</div>${lastRedeemTxt?`<div class="stat-sub">${lastRedeemTxt}</div>`:''}</div>
     ${yearStats}
   `;
+  applyStatOrder();
 }
+/* ---- 상단 요약 카드: 끌어서 순서 바꾸기 (순서는 이 기기에 저장, 대출 탭은 따로) ---- */
+function statOrderKey(){ return 'els_stat_order' + (filters.status === '대출' ? '_loan' : ''); }
+function applyStatOrder(){
+  const bar = $('statBar'); let order = [];
+  try{ order = JSON.parse(localStorage.getItem(statOrderKey()) || '[]'); }catch(e){}
+  if(order.length){
+    const items = Array.from(bar.children);
+    const rank = k => { const i = order.indexOf(k); if(i >= 0) return i;
+      if(/^y\d{4}$/.test(k)){ const yi = order.findIndex(o=>/^y\d{4}$/.test(o)); if(yi >= 0) return yi + 0.5; }   // 새 연도는 기존 연도 카드 자리에
+      return 1000; };
+    items.map((el,i)=>({el, r:rank(el.dataset.key), i})).sort((a,b)=>(a.r-b.r)||(a.i-b.i)).forEach(o=>bar.appendChild(o.el));
+  }
+  initStatSortable();
+}
+let statSortable = null;
+function initStatSortable(){
+  if(statSortable || typeof Sortable === 'undefined') return;
+  statSortable = Sortable.create($('statBar'), {
+    animation:150, delay:250, delayOnTouchOnly:true, ghostClass:'stat-ghost', chosenClass:'stat-chosen',
+    onEnd(){ try{ localStorage.setItem(statOrderKey(), JSON.stringify(Array.from($('statBar').children).map(el=>el.dataset.key))); }catch(e){} }
+  });
+}
+window.addEventListener('load', ()=>{ if(!statSortable && $('statBar').children.length) initStatSortable(); });
 const NORMAL_COLS = [
   {key:'no', label:'NO', get:e=>Number(e.no)||0},
   {key:'owner', label:'명의', get:e=>e.owner||''},
