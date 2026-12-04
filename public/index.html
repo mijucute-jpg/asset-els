@@ -129,6 +129,17 @@ html .donut .dlabel .dpct{font-weight:400; color:var(--ink-soft,#555);}
 .od-legend .lbl{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .od-legend .pct{color:var(--ink-faint); font-size:12px; min-width:36px; flex-shrink:0;}
 .od-legend .v{font-size:13px; font-weight:600; color:var(--ink); margin-left:auto; flex-shrink:0;}
+.od-diff{margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; font-size:12.5px; color:var(--ink-soft);}
+.od-diff summary{cursor:pointer; color:var(--ink); font-weight:600; list-style:none;}
+.od-diff summary::-webkit-details-marker{display:none;}
+.od-diff summary::after{content:' ▾'; color:var(--ink-faint);}
+.od-diff details[open] summary::after{content:' ▴';}
+.od-diff .dr{display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid var(--line-soft);}
+.od-diff .dr:last-child{border-bottom:none;}
+.od-diff .dr .k{min-width:0;} .od-diff .dr .k small{display:block; color:var(--ink-faint); font-size:11px;}
+.od-diff .dr .v{font-weight:600; white-space:nowrap;}
+.od-diff .grp{margin-top:10px; font-weight:700; color:var(--ink); font-size:12px;}
+.od-diff .ok{color:var(--teal);}
 .od-legend .od-sum{border-top:1px solid var(--line); padding-top:10px; margin-top:2px;}
 .od-legend .od-sum .lbl{color:var(--ink); font-weight:700;}
 .od-legend .od-sum .v{font-weight:800;}
@@ -1311,6 +1322,7 @@ html.hubskin thead th, html.hubskin .oy-table th{color:var(--ink-faint) !importa
             <button class="pill-btn" data-mode="net">부채 제외</button>
           </div></div>
         <div class="donutrow" id="od_assetDonutRow"></div>
+        <div id="od_debtDiff" class="od-diff" style="display:none;"></div>
       </div>
       <div class="barwrap">
         <div class="lb">부채 구성 (대출관리 "용도" 기준)</div>
@@ -1885,6 +1897,7 @@ function renderOverallView(){
     { label:'퇴직금', value: cashRetire, colorVar:'plum' },
     { label: cashRetire ? '현금성(그외)' : '현금성', value: cashOther, colorVar:'amber' },
   ]);
+  renderOdDebtDiff({ net, elsForAsset, elsLoanFunded, reAppraisal, reNet, cashSum, totalAsset, totalDebt, loanList, balances, elsOngoing });
   odBuildDonut('od_debtDonutRow', debtItems);
   odBuildDonut('od_reDonutRow', reItems);
   odBuildDonut('od_elsOwnerDonutRow', elsOwnerItems);
@@ -1933,6 +1946,57 @@ function renderOverallView(){
   odScheduleExpanded = false;
   renderOdSchedule();
   notifyHub();
+}
+/* 자산 구성 '부채 제외' 합계와 상단 순자산이 다른 이유를 항목별로 보여줌 */
+function renderOdDebtDiff(d){
+  const box = $('od_debtDiff');
+  if(!d.net){ box.style.display='none'; return; }
+  const chartSum = Math.max(d.elsForAsset - d.elsLoanFunded, 0) + Math.max(d.reNet, 0) + d.cashSum;
+  const netWorth = d.totalAsset - d.totalDebt;
+  const diff = chartSum - netWorth;
+  // 관심단지에 연결된 대출ID
+  const linkCount = {};
+  const badIds = [];
+  realEstateWatchlist.forEach(w=>{
+    String(w['연계대출ID']||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(id=>{
+      if(d.loanList.some(l=>l.id===id)) linkCount[id] = (linkCount[id]||0) + 1;
+      else badIds.push({ id, name: w['단지명']||'' });
+    });
+  });
+  const name = l => [l.org, l.purpose, l.owner].filter(Boolean).join(' · ') || l.id;
+  const unlinked = d.loanList.map((l,i)=>({ l, bal:d.balances[i] })).filter(x=>!linkCount[x.l.id] && x.bal>0);
+  const unlinkedSum = unlinked.reduce((s,x)=>s+x.bal,0);
+  const dup = d.loanList.map((l,i)=>({ l, bal:d.balances[i], n:linkCount[l.id]||0 })).filter(x=>x.n>1);
+  const dupSum = dup.reduce((s,x)=>s+x.bal*(x.n-1),0);
+  const reNeg = d.reNet < 0 ? -d.reNet : 0;
+  const elsNeg = (d.elsForAsset - d.elsLoanFunded) < 0 ? -(d.elsForAsset - d.elsLoanFunded) : 0;
+  const rows = [];
+  if(unlinked.length){
+    rows.push(`<div class="grp">① 어느 관심단지의 '연계대출ID'에도 없는 대출 — 상단 총부채에만 들어감 (+${odAmt(unlinkedSum)})</div>`);
+    unlinked.forEach(x=>rows.push(`<div class="dr"><span class="k">${name(x.l)}<small>대출ID ${x.l.id}${x.l.linkedels?' · 연계ELS '+x.l.linkedels:''}</small></span><span class="v num">${odAmt(x.bal)}</span></div>`));
+  }
+  if(d.elsLoanFunded){
+    rows.push(`<div class="grp">② 자금출처가 '대출'인 ELS 투자금 — 차트에서만 ELS에서 뺌 (−${odAmt(d.elsLoanFunded)})</div>`);
+    rows.push(`<div class="dr"><span class="k">위 ①에 같은 대출의 잔액이 있으면, 이 원금과 잔액의 차이만큼만 남습니다</span><span class="v num">−${odAmt(d.elsLoanFunded)}</span></div>`);
+  }
+  if(dup.length){
+    rows.push(`<div class="grp">③ 같은 대출이 여러 단지에 연결됨 — 차트에서 두 번 이상 뺌 (−${odAmt(dupSum)})</div>`);
+    dup.forEach(x=>rows.push(`<div class="dr"><span class="k">${name(x.l)}<small>${x.n}개 단지에 연결</small></span><span class="v num">${odAmt(x.bal)}</span></div>`));
+  }
+  if(badIds.length){
+    rows.push(`<div class="grp">④ 연계대출ID가 대출 목록(진행중)에 없음 — 빼지 못함</div>`);
+    badIds.forEach(b=>rows.push(`<div class="dr"><span class="k">${b.name}<small>연계대출ID ${b.id}</small></span><span class="v">확인 필요</span></div>`));
+  }
+  if(reNeg) rows.push(`<div class="grp">⑤ 부동산 부채가 평가액보다 커서 0으로 표시 (+${odAmt(reNeg)})</div>`);
+  if(elsNeg) rows.push(`<div class="grp">⑥ ELS 대출 투자금이 ELS 금액보다 커서 0으로 표시 (+${odAmt(elsNeg)})</div>`);
+  const explained = unlinkedSum - d.elsLoanFunded - dupSum + reNeg + elsNeg;
+  box.style.display='block';
+  box.innerHTML = Math.abs(diff) < 1
+    ? `<span class="ok">✓ 부채 제외 합계가 상단 순자산과 같습니다.</span>`
+    : `<details><summary>상단 순자산(${odAmt(netWorth)})과 ${odAmt(Math.abs(diff))} 차이 — 이유 보기</summary>
+        ${rows.join('')}
+        <div class="dr" style="margin-top:8px;"><span class="k"><b>합계 차이</b>${Math.abs(explained-diff)>=1?'<small>설명되지 않은 차이 '+odAmt(diff-explained)+'</small>':''}</span><span class="v num">${diff>0?'+':'−'}${odAmt(Math.abs(diff))}</span></div>
+      </details>`;
 }
 const OD_SCHEDULE_PAGE = 5;
 let odScheduleUpcoming = [];
