@@ -2428,7 +2428,7 @@ function renderStats(){
   const totalExpected = Object.values(expByYear).reduce((s,v)=>s+v,0);
   // 자산 + 예상수익, 마지막 조기상환월(진행중 중 가장 늦은 조기상환일)
   const lastRedeem = list.filter(e=>(e.status||'진행중')==='진행중' && e.redeemdate).map(e=>e.redeemdate).sort().pop();
-  const lastRedeemTxt = lastRedeem ? (()=>{ const d=new Date(lastRedeem); return isNaN(d) ? '' : `마지막 조기상환 ${d.getFullYear()}년 ${d.getMonth()+1}월`; })() : '';
+  const lastRedeemTxt = lastRedeem ? (()=>{ const d=new Date(lastRedeem); return isNaN(d) ? '' : `${d.getFullYear()}년${d.getMonth()+1}월기준`; })() : '';
   $('statBar').innerHTML = `
     <div class="stat m-hide"><div class="label">건수</div><div class="value num">${list.length}건</div></div>
     <div class="stat"><div class="label">총 투자금</div><div class="value num">${fmt(totalAmount)}</div></div>
