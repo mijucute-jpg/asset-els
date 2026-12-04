@@ -1906,7 +1906,7 @@ function renderOverallView(){
     { label:'부동산', value: net ? Math.max(reNet, 0) : reAppraisal, colorVar:'teal' },
     { label:'퇴직금', value: cashRetire, colorVar:'plum' },
     { label: cashRetire ? '현금성(그외)' : '현금성', value: cashOther, colorVar:'amber' },
-  ], net ? [{ label:'독립 부채', value:indepSum, title:'어느 자산에도 연결되지 않은 대출: ' + indepLoans.map(x=>[x.l.org,x.l.purpose].filter(Boolean).join(' ')+' '+odAmt(x.bal)).join(', ') }] : []);
+  ].sort((a,b)=>b.value-a.value), net ? [{ label:'독립 부채', value:indepSum, title:'어느 자산에도 연결되지 않은 대출: ' + indepLoans.map(x=>[x.l.org,x.l.purpose].filter(Boolean).join(' ')+' '+odAmt(x.bal)).join(', ') }] : []);
   renderOdDebtDiff({ net, indepLoans, indepSum, ongoingIds, elsForAsset, elsLoanFunded, reAppraisal, reNet, cashSum, totalAsset, totalDebt, loanList, balances, elsOngoing });
   odBuildDonut('od_debtDonutRow', debtItems);
   odBuildDonut('od_reDonutRow', reItems);
