@@ -140,6 +140,9 @@ html .donut .dlabel .dpct{font-weight:400; color:var(--ink-soft,#555);}
 .od-diff .dr .v{font-weight:600; white-space:nowrap;}
 .od-diff .grp{margin-top:10px; font-weight:700; color:var(--ink); font-size:12px;}
 .od-diff .ok{color:var(--teal);}
+.od-legend .od-minus .lbl{color:var(--ink-soft);}
+.od-legend .od-minus{border-top:1px solid var(--line); padding-top:10px; margin-top:2px;}
+.od-legend .od-minus + .od-sum{border-top:none; padding-top:0; margin-top:0;}
 .od-legend .od-sum{border-top:1px solid var(--line); padding-top:10px; margin-top:2px;}
 .od-legend .od-sum .lbl{color:var(--ink); font-weight:700;}
 .od-legend .od-sum .v{font-weight:800;}
@@ -1733,7 +1736,8 @@ function setOdUnit(unit){
   });
   if(currentView==='overall') renderOverallView();
 }
-function odBuildDonut(rowElId, items){
+function odBuildDonut(rowElId, items, minusRows){
+  minusRows = (minusRows||[]).filter(m=>m.value>0);
   // items: [{label, value, colorVar}]
   const total = items.reduce((s,i)=>s+Math.max(i.value,0),0);
   const row = document.getElementById(rowElId);
@@ -1770,7 +1774,7 @@ function odBuildDonut(rowElId, items){
   }).join('');
   row.innerHTML = `
     <div class="donutcol"><div class="donut" style="background:conic-gradient(${stopsStr});">${dlabels}</div></div>
-    <div class="od-legend">${legend}<div class="item od-sum"><span class="dot" style="background:transparent;"></span><span class="lbl">합계</span><span class="v num">${odAmt(items.reduce((s,i)=>s+(Number(i.value)||0),0))}</span></div></div>`;
+    <div class="od-legend">${legend}${minusRows.map(m=>`<div class="item od-minus"><span class="dot" style="background:transparent;"></span><span class="lbl" title="${m.title||''}">${m.label}</span><span class="v num rose">−${odAmt(m.value)}</span></div>`).join('')}<div class="item od-sum"><span class="dot" style="background:transparent;"></span><span class="lbl">합계</span><span class="v num">${odAmt(items.reduce((s,i)=>s+(Number(i.value)||0),0) - minusRows.reduce((s,m)=>s+m.value,0))}</span></div></div>`;
 }
 async function refreshCashAssets(){
   try{
@@ -1890,14 +1894,20 @@ function renderOverallView(){
   // 부채 제외: ELS는 대출로 투자한 원금, 부동산은 연계 부채(연계대출·전세보증금·근저당)를 뺀 값
   const elsLoanFunded = elsOngoing.filter(e=>e.fundsource==='대출').reduce((s,e)=>s+(Number(e.amount)||0),0);
   const net = odAssetDebtMode==='net';
+  // 독립 부채: 관심단지(연계대출ID)에도, 진행중 ELS(연계ELS)에도 연결되지 않은 대출 — 예) 만기된 ELS에 썼던 대출, 신용대출
+  const ongoingIds = new Set(elsOngoing.map(e=>e.id));
+  const watchLinked = new Set();
+  realEstateWatchlist.forEach(w=>String(w['연계대출ID']||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(id=>watchLinked.add(id)));
+  const indepLoans = loanList.map((l,i)=>({ l, bal:balances[i] })).filter(x=>x.bal>0 && !watchLinked.has(x.l.id) && !(x.l.linkedels && ongoingIds.has(x.l.linkedels)));
+  const indepSum = indepLoans.reduce((s,x)=>s+x.bal,0);
   const elsLabel = odElsMode==='withprofit' ? 'ELS(원금+예상수익)' : 'ELS';
   odBuildDonut('od_assetDonutRow', [
     { label: elsLabel, value: net ? Math.max(elsForAsset - elsLoanFunded, 0) : elsForAsset, colorVar:'sky' },
     { label:'부동산', value: net ? Math.max(reNet, 0) : reAppraisal, colorVar:'teal' },
     { label:'퇴직금', value: cashRetire, colorVar:'plum' },
     { label: cashRetire ? '현금성(그외)' : '현금성', value: cashOther, colorVar:'amber' },
-  ]);
-  renderOdDebtDiff({ net, elsForAsset, elsLoanFunded, reAppraisal, reNet, cashSum, totalAsset, totalDebt, loanList, balances, elsOngoing });
+  ], net ? [{ label:'독립 부채', value:indepSum, title:'어느 자산에도 연결되지 않은 대출: ' + indepLoans.map(x=>[x.l.org,x.l.purpose].filter(Boolean).join(' ')+' '+odAmt(x.bal)).join(', ') }] : []);
+  renderOdDebtDiff({ net, indepLoans, indepSum, ongoingIds, elsForAsset, elsLoanFunded, reAppraisal, reNet, cashSum, totalAsset, totalDebt, loanList, balances, elsOngoing });
   odBuildDonut('od_debtDonutRow', debtItems);
   odBuildDonut('od_reDonutRow', reItems);
   odBuildDonut('od_elsOwnerDonutRow', elsOwnerItems);
@@ -1951,7 +1961,7 @@ function renderOverallView(){
 function renderOdDebtDiff(d){
   const box = $('od_debtDiff');
   if(!d.net){ box.style.display='none'; return; }
-  const chartSum = Math.max(d.elsForAsset - d.elsLoanFunded, 0) + Math.max(d.reNet, 0) + d.cashSum;
+  const chartSum = Math.max(d.elsForAsset - d.elsLoanFunded, 0) + Math.max(d.reNet, 0) + d.cashSum - d.indepSum;
   const netWorth = d.totalAsset - d.totalDebt;
   const diff = chartSum - netWorth;
   // 관심단지에 연결된 대출ID
@@ -1964,7 +1974,7 @@ function renderOdDebtDiff(d){
     });
   });
   const name = l => [l.org, l.purpose, l.owner].filter(Boolean).join(' · ') || l.id;
-  const unlinked = d.loanList.map((l,i)=>({ l, bal:d.balances[i] })).filter(x=>!linkCount[x.l.id] && x.bal>0);
+  const unlinked = d.loanList.map((l,i)=>({ l, bal:d.balances[i] })).filter(x=>!linkCount[x.l.id] && x.bal>0 && x.l.linkedels && d.ongoingIds.has(x.l.linkedels));   // 진행중 ELS에 연결된 대출 (독립 부채 제외)
   const unlinkedSum = unlinked.reduce((s,x)=>s+x.bal,0);
   const dup = d.loanList.map((l,i)=>({ l, bal:d.balances[i], n:linkCount[l.id]||0 })).filter(x=>x.n>1);
   const dupSum = dup.reduce((s,x)=>s+x.bal*(x.n-1),0);
@@ -1972,12 +1982,12 @@ function renderOdDebtDiff(d){
   const elsNeg = (d.elsForAsset - d.elsLoanFunded) < 0 ? -(d.elsForAsset - d.elsLoanFunded) : 0;
   const rows = [];
   if(unlinked.length){
-    rows.push(`<div class="grp">① 어느 관심단지의 '연계대출ID'에도 없는 대출 — 상단 총부채에만 들어감 (+${odAmt(unlinkedSum)})</div>`);
+    rows.push(`<div class="grp">① 진행중 ELS에 연결된 대출 잔액 — 상단 총부채에 들어감 (+${odAmt(unlinkedSum)})</div>`);
     unlinked.forEach(x=>rows.push(`<div class="dr"><span class="k">${name(x.l)}<small>대출ID ${x.l.id}${x.l.linkedels?' · 연계ELS '+x.l.linkedels:''}</small></span><span class="v num">${odAmt(x.bal)}</span></div>`));
   }
   if(d.elsLoanFunded){
     rows.push(`<div class="grp">② 자금출처가 '대출'인 ELS 투자금 — 차트에서만 ELS에서 뺌 (−${odAmt(d.elsLoanFunded)})</div>`);
-    rows.push(`<div class="dr"><span class="k">위 ①에 같은 대출의 잔액이 있으면, 이 원금과 잔액의 차이만큼만 남습니다</span><span class="v num">−${odAmt(d.elsLoanFunded)}</span></div>`);
+    rows.push(`<div class="dr"><span class="k">①의 대출 잔액과 이 원금이 같으면 서로 상쇄됩니다. 연계ELS가 비어 있는 ELS용 대출은 독립 부채로 한 번 더 빠집니다</span><span class="v num">−${odAmt(d.elsLoanFunded)}</span></div>`);
   }
   if(dup.length){
     rows.push(`<div class="grp">③ 같은 대출이 여러 단지에 연결됨 — 차트에서 두 번 이상 뺌 (−${odAmt(dupSum)})</div>`);
@@ -1990,9 +2000,12 @@ function renderOdDebtDiff(d){
   if(reNeg) rows.push(`<div class="grp">⑤ 부동산 부채가 평가액보다 커서 0으로 표시 (+${odAmt(reNeg)})</div>`);
   if(elsNeg) rows.push(`<div class="grp">⑥ ELS 대출 투자금이 ELS 금액보다 커서 0으로 표시 (+${odAmt(elsNeg)})</div>`);
   const explained = unlinkedSum - d.elsLoanFunded - dupSum + reNeg + elsNeg;
+  if(d.indepLoans.length){
+    rows.unshift(`<div class="grp">참고: 독립 부채로 합계에서 뺀 대출 (−${odAmt(d.indepSum)})</div>` + d.indepLoans.map(x=>`<div class="dr"><span class="k">${name(x.l)}<small>대출ID ${x.l.id}${x.l.linkedels?' · 연계ELS '+x.l.linkedels+' (진행중 아님)':''}</small></span><span class="v num">${odAmt(x.bal)}</span></div>`).join(''));
+  }
   box.style.display='block';
   box.innerHTML = Math.abs(diff) < 1
-    ? `<span class="ok">✓ 부채 제외 합계가 상단 순자산과 같습니다.</span>`
+    ? `<span class="ok">✓ 부채 제외 합계가 상단 순자산과 같습니다.</span>${d.indepLoans.length?`<details style="margin-top:8px;"><summary>독립 부채 ${odAmt(d.indepSum)} 내역</summary>${rows.join('')}</details>`:''}`
     : `<details><summary>상단 순자산(${odAmt(netWorth)})과 ${odAmt(Math.abs(diff))} 차이 — 이유 보기</summary>
         ${rows.join('')}
         <div class="dr" style="margin-top:8px;"><span class="k"><b>합계 차이</b>${Math.abs(explained-diff)>=1?'<small>설명되지 않은 차이 '+odAmt(diff-explained)+'</small>':''}</span><span class="v num">${diff>0?'+':'−'}${odAmt(Math.abs(diff))}</span></div>
