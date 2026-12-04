@@ -358,7 +358,7 @@ const WIDGETS = {
     render(){ if(!S||!S.loaded) return waiting(); return `<div class="kpi"><span class="lbl">순자산 (총자산 − 총부채)</span><span class="val num">${short(S.netWorth)}</span><span class="sub">${S.cashLoaded?'':'현금성 자산 불러오는 중 · '}${S.today} 기준</span></div>
       <div class="split" style="margin-top:14px"><div class="mini"><div class="lbl">총자산</div><div class="val num">${short(S.totalAsset)}</div></div><div class="mini"><div class="lbl">총부채</div><div class="val num up">${short(S.totalDebt)}</div></div></div>`; } },
   allocation:{ title:'자산 구성', src:'자산', icon:'🍩', bg:'var(--accent-soft)', desc:'ELS · 부동산 · 현금성 비중', w:4,h:3, view:'overall',
-    render(){ if(!S||!S.loaded) return waiting(); return donut(S.alloc.map((a,i)=>({...a,color:['#6b4fe0','#14955f','#d9871c'][i]})), `총자산<b>${short(S.totalAsset)}</b>`); } },
+    render(){ if(!S||!S.loaded) return waiting(); return donut(S.alloc.map((a,i)=>({...a,color:['#6b4fe0','#14955f','#8a74ec','#d9871c'][i]})), `총자산<b>${short(S.totalAsset)}</b>`); } },
   els:{ title:'ELS 현황', src:'자산', icon:'🎯', bg:'var(--accent-soft)', desc:'진행중 ELS · 다음 조기상환일 · 충족 여부', w:5,h:5, view:'els',
     render(){ if(!S||!S.loaded) return waiting();
       return `<div class="split" style="margin-bottom:8px"><div class="mini"><div class="lbl">진행중</div><div class="val">${S.elsCount}건 · ${short(S.elsPrincipal)}</div></div><div class="mini"><div class="lbl">예상수익</div><div class="val good">+${short(S.elsProfit)}</div></div></div>

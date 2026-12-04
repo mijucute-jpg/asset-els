@@ -111,6 +111,8 @@ body{background:var(--paper); color:var(--ink); font-family:'Nanum Gothic','나�
 .donutgrid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
 .barwrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 22px;}
 .barwrap .lb{font-size:12px; color:var(--ink-faint); font-weight:600; margin-bottom:14px;}
+.barwrap .lb-row{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;}
+.pillgroup.pill-sm .pill-btn{padding:3px 10px; font-size:11px;}
 .donutrow{display:flex; align-items:center; gap:14px;}
 .donutcol{flex:0 0 auto;}
 .donut{position:relative; width:148px; height:148px; border-radius:50%; flex:0 0 auto; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);}
@@ -1300,7 +1302,11 @@ html.hubskin thead th, html.hubskin .oy-table th{color:var(--ink-faint) !importa
 
     <div class="donutgrid">
       <div class="barwrap">
-        <div class="lb">자산 구성</div>
+        <div class="lb lb-row"><span>자산 구성</span>
+          <div class="pillgroup pill-sm" id="odAssetDebtToggle" title="부채 제외: 부동산은 연계 부채(연계대출·전세보증금·근저당), ELS는 대출로 투자한 금액을 뺀 값">
+            <button class="pill-btn active" data-mode="gross">부채 포함</button>
+            <button class="pill-btn" data-mode="net">부채 제외</button>
+          </div></div>
         <div class="donutrow" id="od_assetDonutRow"></div>
       </div>
       <div class="barwrap">
@@ -1690,6 +1696,7 @@ function realEstateDebtOf(w){
 }
 /* ============ 종합 대시보드 ============ */
 const OD_PALETTE = ['rose','plum','indigo','amber','sky','teal'];
+let odAssetDebtMode = (function(){ try{ return localStorage.getItem('els_od_assetdebt')==='net' ? 'net' : 'gross'; }catch(e){ return 'gross'; } })();   // 자산 구성 도넛: 부채 포함(총액) / 부채 제외(순액)
 let odElsMode = 'principal'; // 'principal' | 'withprofit' — 순자산/총자산/자산구성에 ELS 예상수익을 포함할지
 let odUnit = 'won'; // 'won' | 'man' — 종합 탭 전용 원단위/만원단위 표시 설정 (부동산 탭의 realEstateUnit과 동일한 패턴)
 // 종합 대시보드의 도넛 차트는 ELS 관리탭의 도넛 차트와 동일하게, 현재 테마(라이트/다크)의 CSS 색상변수를 그대로 사용합니다.
@@ -1861,10 +1868,19 @@ function renderOverallView(){
   $('od_totaldebt').textContent = odAmt(totalDebt);
   $('od_debtratio').textContent = debtRatio.toFixed(1) + '%';
 
+  // 현금성: 퇴직금(항목명에 '퇴직' 포함)과 그 외로 구분
+  const isRetire = c => /퇴직/.test(String(c['항목명']||''));
+  const cashRetire = cashAssets.filter(isRetire).reduce((s,c)=>s+(Number(c['금액'])||0),0);
+  const cashOther = cashSum - cashRetire;
+  // 부채 제외: ELS는 대출로 투자한 원금, 부동산은 연계 부채(연계대출·전세보증금·근저당)를 뺀 값
+  const elsLoanFunded = elsOngoing.filter(e=>e.fundsource==='대출').reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const net = odAssetDebtMode==='net';
+  const elsLabel = odElsMode==='withprofit' ? 'ELS(원금+예상수익)' : 'ELS';
   odBuildDonut('od_assetDonutRow', [
-    { label: odElsMode==='withprofit' ? 'ELS(원금+예상수익)' : 'ELS', value: elsForAsset, colorVar:'sky' },
-    { label:'부동산', value: reAppraisal, colorVar:'teal' },
-    { label:'현금성', value: cashSum, colorVar:'amber' },
+    { label: elsLabel + (net && elsLoanFunded ? ' − 대출' : ''), value: net ? Math.max(elsForAsset - elsLoanFunded, 0) : elsForAsset, colorVar:'sky' },
+    { label: net ? '부동산 − 연계부채' : '부동산', value: net ? Math.max(reNet, 0) : reAppraisal, colorVar:'teal' },
+    { label:'퇴직금', value: cashRetire, colorVar:'plum' },
+    { label: cashRetire ? '현금성(그외)' : '현금성', value: cashOther, colorVar:'amber' },
   ]);
   odBuildDonut('od_debtDonutRow', debtItems);
   odBuildDonut('od_reDonutRow', reItems);
@@ -1943,6 +1959,11 @@ $('od_scheduleMoreBtn').addEventListener('click', ()=>{
 document.querySelectorAll('#odElsModeToggle .pill-btn').forEach(b=>{
   b.addEventListener('click', ()=>setOdElsMode(b.dataset.mode));
 });
+function syncOdAssetDebt(){ document.querySelectorAll('#odAssetDebtToggle .pill-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode===odAssetDebtMode)); }
+document.querySelectorAll('#odAssetDebtToggle .pill-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{ odAssetDebtMode = b.dataset.mode; try{ localStorage.setItem('els_od_assetdebt', odAssetDebtMode); }catch(e){} syncOdAssetDebt(); renderOverallView(); });
+});
+syncOdAssetDebt();
 document.querySelectorAll('#odUnitToggle .pill-btn').forEach(b=>{
   b.addEventListener('click', ()=>setOdUnit(b.dataset.unit));
 });
@@ -3648,7 +3669,8 @@ window.hubSummary = function(){
   return {
     today, loaded: entries.length>0 || loanEntries.length>0, cashLoaded: cashAssets.length>0, priceLabel: priceLabel(),
     totalAsset, totalDebt, netWorth: totalAsset-totalDebt,
-    alloc: [ {label:'ELS', value:elsPrincipal}, {label:'부동산', value:reAppraisal}, {label:'현금성', value:cashSum} ],
+    alloc: (()=>{ const r = cashAssets.filter(c=>/퇴직/.test(String(c['항목명']||''))).reduce((s,c)=>s+(Number(c['금액'])||0),0);
+      return [ {label:'ELS', value:elsPrincipal}, {label:'부동산', value:reAppraisal}, {label:'퇴직금', value:r}, {label: r ? '현금성(그외)' : '현금성', value:cashSum - r} ]; })(),
     elsCount: elsOngoing.length, elsPrincipal, elsProfit, els,
     loans: loanList.map((l,i)=>({ org:l.org||'', owner:l.owner||'', purpose:l.purpose||'', rate:Number(l.rate)||0, balance:balances[i], next:effectiveNextPayDate(l)||'' })),
     loanTotal, loanMonthly,
