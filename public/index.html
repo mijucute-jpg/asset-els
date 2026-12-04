@@ -1878,7 +1878,7 @@ function renderOverallView(){
   const elsLabel = odElsMode==='withprofit' ? 'ELS(원금+예상수익)' : 'ELS';
   odBuildDonut('od_assetDonutRow', [
     { label: elsLabel + (net && elsLoanFunded ? ' − 대출' : ''), value: net ? Math.max(elsForAsset - elsLoanFunded, 0) : elsForAsset, colorVar:'sky' },
-    { label: net ? '부동산 − 연계부채' : '부동산', value: net ? Math.max(reNet, 0) : reAppraisal, colorVar:'teal' },
+    { label:'부동산', value: net ? Math.max(reNet, 0) : reAppraisal, colorVar:'teal' },
     { label:'퇴직금', value: cashRetire, colorVar:'plum' },
     { label: cashRetire ? '현금성(그외)' : '현금성', value: cashOther, colorVar:'amber' },
   ]);
