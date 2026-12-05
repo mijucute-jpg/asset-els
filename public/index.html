@@ -29,6 +29,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>(function(){try{var f=localStorage.getItem('els_font'); if(f) document.documentElement.setAttribute('data-font',f);}catch(e){} var d='modern'; try{d=localStorage.getItem('els_design')||'modern';}catch(e){} var H=document.documentElement; if(/[?&]embed=1\b/.test(location.search)) return; if(d==='hub'){H.setAttribute('data-design','modern');} else if(['paper','excel'].indexOf(d)>=0){H.setAttribute('data-skin',d); H.setAttribute('data-design','modern');} else H.setAttribute('data-design',d);})();</script>
 <script>(function(){try{if(/[?&]embed=1\b/.test(location.search)){var H=document.documentElement; H.classList.add('embed'); H.classList.add('hubskin'); H.setAttribute('data-design','modern'); H.removeAttribute('data-skin');}}catch(e){}})();</script>
+<script>(function(){try{if(localStorage.getItem('els_blur')==='1') document.documentElement.classList.add('blur-amt');}catch(e){}})();</script>
 <script>(function(){try{if(localStorage.getItem('els_theme')==='dark') document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <style>
 
@@ -110,6 +111,13 @@ body{background:var(--paper); color:var(--ink); font-family:'Nanum Gothic','나�
 .od-schedule .row .v.teal{color:var(--teal);} .od-schedule .row .v.rose{color:var(--rose);}
 .donutgrid{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap:14px; margin-bottom:14px;}
 .donutgrid > *{min-width:0;}
+@media(max-width:1240px){ .donutgrid{grid-template-columns:minmax(0,1fr) !important;} }
+/* 상단 합계 금액 가리기 (👁 버튼) — 금액을 누르고 있는 동안만 잠깐 보임 */
+html.blur-amt #statBar .stat .value, html.blur-amt #statBar .stat .stat-sub,
+html.blur-amt #od_networth, html.blur-amt #od_totalasset, html.blur-amt #od_totaldebt{filter:blur(9px); user-select:none; transition:filter .15s;}
+html.blur-amt #statBar .stat:active .value, html.blur-amt #statBar .stat:active .stat-sub,
+html.blur-amt #od_networth:active, html.blur-amt #od_totalasset:active, html.blur-amt #od_totaldebt:active{filter:none;}
+html.blur-amt #blurToggle{opacity:.55;}
 /* 카드 폭이 좁아지면(창을 줄였을 때) 도넛 아래로 금액 목록을 내림 */
 .donutgrid > .barwrap, .od-merged .om-body > .donutrow{container-type:inline-size;}
 @container (max-width:520px){
@@ -1163,6 +1171,7 @@ html.hubskin thead th, html.hubskin .oy-table th{color:var(--ink-faint) !importa
         <option value="maruburi">마루부리</option>
       </select>
       <button class="btn-icon" id="themeToggle" title="다크모드 전환">🌙</button>
+      <button class="btn-icon" id="blurToggle" title="합계 금액 가리기/보이기">👁</button>
       <button class="btn-icon" id="viewModeBtn" title="PC 화면으로 보기">🖥️</button>
     </div>
   </div>
@@ -2586,6 +2595,14 @@ function renderStats(){
   applyStatOrder();
 }
 /* ---- 상단 요약 카드: 끌어서 순서 바꾸기 (순서는 이 기기에 저장, 대출 탭은 따로) ---- */
+window.toggleAmountBlur = function(on){
+  const H=document.documentElement; on = (on===undefined) ? !H.classList.contains('blur-amt') : !!on;
+  H.classList.toggle('blur-amt', on); try{ localStorage.setItem('els_blur', on?'1':'0'); }catch(e){}
+  const b=document.getElementById('blurToggle'); if(b){ b.textContent = on ? '🙈' : '👁'; b.title = on ? '합계 금액 보이기' : '합계 금액 가리기'; }
+  return on;
+};
+document.getElementById('blurToggle').addEventListener('click', ()=>toggleAmountBlur());
+if(document.documentElement.classList.contains('blur-amt')) toggleAmountBlur(true);
 function statOrderKey(){ return 'els_stat_order' + (filters.status === '대출' ? '_loan' : ''); }
 function applyStatOrder(){
   const bar = $('statBar'); let order = [];
