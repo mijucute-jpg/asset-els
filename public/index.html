@@ -123,6 +123,7 @@ html .donut .dlead{position:absolute; left:0; top:0; width:100%; height:100%; ov
 html .donut .dlabel .dpct{font-weight:400; color:var(--ink-soft,#555);}
 .donut .dtick{position:absolute; width:1.5px; height:8px; z-index:2; border-radius:1px;}
 .donutcol{padding:30px 84px;}
+.donut .dsvg{position:absolute; inset:0; width:100%; height:100%; display:block; border-radius:50%; overflow:hidden;}
 .donut::after{content:''; position:absolute; inset:29px; background:var(--card); border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,.08);}
 .od-legend{display:flex; flex-direction:column; gap:12px; flex:1; padding:4px 0 4px 14px; border-left:1px solid var(--line); min-width:0;}
 .od-legend .item{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--ink-soft); white-space:nowrap;}
@@ -1762,8 +1763,7 @@ function odBuildDonut(rowElId, items, minusRows){
       dlabels += `<i class="dtick" style="left:${(50+53.5*sn).toFixed(2)}%;top:${(50-53.5*cs).toFixed(2)}%;background:${col};transform:translate(-50%,-50%) rotate(${ang.toFixed(3)}rad);"></i>`;
       outLabels.push({ sn, cs, x:50+58*sn, y:50-58*cs, tx, ty, al, col, ang, html:`${i.label}<br><span class="dpct">${Math.round(pct*10)/10}%</span>` });
     }
-    const AA = 0.2;   // 경계에서 색을 살짝 섞어 계단 현상(거친 선)을 없앰
-    stopsArr.push(`${odColorVar(i.colorVar)} ${from>0?from+AA:0}% ${to<100?to-AA:100}%`);
+    stopsArr.push({ col: odColorVar(i.colorVar), from, to });
     return '';
   });
   // 바깥 이름표가 겹치지 않게: 왼쪽/오른쪽으로 나눠 위아래 간격을 벌림 (옮겨진 이름표는 가는 선으로 연결)
@@ -1785,7 +1785,14 @@ function odBuildDonut(rowElId, items, minusRows){
     }
     dlabels += `<span class="dlabel out" style="left:${o.x.toFixed(2)}%;top:${o.y.toFixed(2)}%;transform:translate(${o.tx},${o.ty});text-align:${o.al};">${o.html}</span>`;
   });
-  const stopsStr = stopsArr.join(', ');
+  // 도넛 조각을 SVG로 그림: 경계가 선명하면서 매끄럽게(안티앨리어싱) 보임
+  const P = (pct, r) => { const a = pct/100*2*Math.PI; return [(74 + r*Math.sin(a)).toFixed(3), (74 - r*Math.cos(a)).toFixed(3)]; };
+  const segs = stopsArr.filter(x=>x.to>x.from).map(x=>{
+    if(x.to - x.from >= 99.999) return `<circle cx="74" cy="74" r="74" fill="${x.col}"/>`;
+    const [x1,y1]=P(x.from,74), [x2,y2]=P(x.to,74), large = (x.to-x.from) > 50 ? 1 : 0;
+    return `<path d="M74 74 L${x1} ${y1} A74 74 0 ${large} 1 ${x2} ${y2} Z" fill="${x.col}" stroke="${x.col}" stroke-width="0.6" stroke-linejoin="round"/>`;
+  }).join('');
+  const donutSvg = `<svg class="dsvg" viewBox="0 0 148 148" aria-hidden="true">${segs}</svg>`;
   const legend = items.map(i=>{
     const pct = Math.round((Math.max(i.value,0)/total)*1000)/10;
     return `<div class="item"><span class="dot" style="background:${odColorVar(i.colorVar)};"></span>
@@ -1793,7 +1800,7 @@ function odBuildDonut(rowElId, items, minusRows){
       <span class="v num">${odAmt(i.value)}</span></div>`;
   }).join('');
   row.innerHTML = `
-    <div class="donutcol"><div class="donut" style="background:conic-gradient(${stopsStr});">${dlabels}</div></div>
+    <div class="donutcol"><div class="donut">${donutSvg}${dlabels}</div></div>
     <div class="od-legend">${legend}${minusRows.map(m=>`<div class="item od-minus"><span class="dot" style="background:transparent;"></span><span class="lbl" title="${m.title||''}">${m.label}</span><span class="v num rose">−${odAmt(m.value)}</span></div>`).join('')}<div class="item od-sum"><span class="dot" style="background:transparent;"></span><span class="lbl">합계</span><span class="v num">${odAmt(items.reduce((s,i)=>s+(Number(i.value)||0),0) - minusRows.reduce((s,m)=>s+m.value,0))}</span></div></div>`;
 }
 async function refreshCashAssets(){
