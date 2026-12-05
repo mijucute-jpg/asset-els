@@ -152,6 +152,17 @@ html[data-design="doc"] .donut .dsep{stroke:var(--paper);}
 .od-legend .od-sum .v{font-weight:800;}
 .od-empty{color:var(--ink-faint); font-size:12.5px; padding:20px 0;}
 .od-grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:14px;}
+.od-merged{margin-bottom:14px;}
+.od-merged .om-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+.od-merged .om-head .title{font-size:14px; font-weight:700; display:flex; align-items:center; gap:7px; color:var(--ink);}
+.od-merged .om-head .title .dot{width:9px; height:9px; border-radius:3px;}
+.od-merged .om-head .tag{font-size:10.5px; color:var(--ink-faint); background:var(--paper); padding:2px 7px; border-radius:6px;}
+.od-merged .om-body{display:grid; grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr); gap:22px; align-items:center;}
+html .od-merged .od-cat.om-sum{background:none !important; border:none !important; box-shadow:none !important; border-radius:0 !important; padding:4px 0 4px 22px !important; border-left:1px solid var(--line) !important; align-self:stretch; display:flex; flex-direction:column; justify-content:center;}
+html .od-merged .od-cat.om-sum .mainval{font-size:22px;}
+html .od-merged .od-cat.om-sum .rows{gap:8px;}
+html .od-merged .od-cat.om-sum .row{font-size:12.5px;}
+@media(max-width:900px){ .od-merged .om-body{grid-template-columns:1fr;} html .od-merged .od-cat.om-sum{border-left:none !important; border-top:1px solid var(--line) !important; padding:14px 0 0 !important;} }
 .od-cat{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px;}
 .od-cat .head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
 .od-cat .title{font-size:13px; font-weight:700; display:flex; align-items:center; gap:7px; color:var(--ink);}
@@ -1338,59 +1349,47 @@ html.hubskin thead th, html.hubskin .oy-table th{color:var(--ink-faint) !importa
       </div>
     </div>
 
-    <div class="donutgrid">
-      <div class="barwrap">
-        <div class="lb">부동산 구성 (단지별 평가액)</div>
+    <div class="barwrap od-merged">
+      <div class="om-head"><div class="title"><span class="dot" style="background:var(--teal);"></span>부동산</div><div class="tag" id="od_re_count">-</div></div>
+      <div class="om-body">
         <div class="donutrow" id="od_reDonutRow"></div>
-      </div>
-      <div class="od-cat">
-        <div class="head">
-          <div class="title"><span class="dot" style="background:var(--teal);"></span>부동산</div>
-          <div class="tag" id="od_re_count">-</div>
-        </div>
-        <div class="mainval num" id="od_re_appraisal">-</div>
+        <div class="od-cat om-sum">
+          <div class="mainval num" id="od_re_appraisal">-</div>
         <div class="rows">
           <div class="row"><span>매입가 대비</span><span class="v num" id="od_re_diff">-</span></div>
           <div class="row"><span>연계 부채</span><span class="v rose num" id="od_re_debt">-</span></div>
           <div class="row"><span>순자산(부동산)</span><span class="v num" id="od_re_net">-</span></div>
         </div>
+        </div>
       </div>
     </div>
 
-    <div class="donutgrid">
-      <div class="barwrap">
-        <div class="lb">ELS 구성 (명의별 원금)</div>
+    <div class="barwrap od-merged">
+      <div class="om-head"><div class="title"><span class="dot" style="background:var(--sky);"></span>ELS</div><div class="tag" id="od_els_count">-</div></div>
+      <div class="om-body">
         <div class="donutrow" id="od_elsOwnerDonutRow"></div>
-      </div>
-      <div class="od-cat">
-        <div class="head">
-          <div class="title"><span class="dot" style="background:var(--sky);"></span>ELS 투자</div>
-          <div class="tag" id="od_els_count">-</div>
-        </div>
-        <div class="mainval num" id="od_els_principal">-</div>
+        <div class="od-cat om-sum">
+          <div class="mainval num" id="od_els_principal">-</div>
         <div class="rows">
           <div class="row"><span>예상수익<span class="sub">(상환조건 충족 가정)</span></span><span class="v teal num" id="od_els_profit">-</span></div>
           <div class="row"><span>원금 대비</span><span class="v num" id="od_els_pct">-</span></div>
           <div class="row"><span>가장 가까운 조기상환 예정일</span><span class="v num" id="od_els_nextdate">-</span></div>
         </div>
+        </div>
       </div>
     </div>
 
-    <div class="donutgrid">
-      <div class="barwrap">
-        <div class="lb">대출 구성 (대출 항목별)</div>
+    <div class="barwrap od-merged">
+      <div class="om-head"><div class="title"><span class="dot" style="background:var(--rose);"></span>대출</div><div class="tag" id="od_loan_count">-</div></div>
+      <div class="om-body">
         <div class="donutrow" id="od_loanItemDonutRow"></div>
-      </div>
-      <div class="od-cat">
-        <div class="head">
-          <div class="title"><span class="dot" style="background:var(--rose);"></span>대출</div>
-          <div class="tag" id="od_loan_count">-</div>
-        </div>
-        <div class="mainval num rose" id="od_loan_total">-</div>
+        <div class="od-cat om-sum">
+          <div class="mainval num rose" id="od_loan_total">-</div>
         <div class="rows">
           <div class="row"><span>이번달 상환액</span><span class="v num" id="od_loan_monthly">-</span></div>
           <div class="row"><span>다음 상환일</span><span class="v num" id="od_loan_nextpay">-</span></div>
           <div class="row"><span>평균 금리</span><span class="v num" id="od_loan_avgrate">-</span></div>
+        </div>
         </div>
       </div>
     </div>
@@ -3173,7 +3172,7 @@ function renderOwnerShareChart(owners, data){
   const colors = entries.map(e => resolveVar(ownerColorVar(e.owner), '#888'));
   const chartData = {
     labels: entries.map(e => e.owner),
-    datasets: [{ data: entries.map(e => e.total), backgroundColor: colors, borderColor: resolveVar('--card', '#fff'), borderWidth: 2 }]
+    datasets: [{ data: entries.map(e => e.total), backgroundColor: colors, borderColor: resolveVar('--card', '#fff'), borderWidth: 1.6, hoverOffset: 0 }]
   };
   try{
     if(ownerShareChartInst){
@@ -3188,7 +3187,7 @@ function renderOwnerShareChart(owners, data){
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '62%',
+        cutout: '61%',
         layout: { padding: 44 },
         plugins: {
           legend: { display: false },
