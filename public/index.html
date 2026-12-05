@@ -108,7 +108,15 @@ body{background:var(--paper); color:var(--ink); font-family:'Nanum Gothic','나�
 .od-schedule .row .lbl{color:var(--ink-soft); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .od-schedule .row .v{font-weight:600; color:var(--ink); flex:0 0 auto;}
 .od-schedule .row .v.teal{color:var(--teal);} .od-schedule .row .v.rose{color:var(--rose);}
-.donutgrid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
+.donutgrid{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap:14px; margin-bottom:14px;}
+.donutgrid > *{min-width:0;}
+/* 카드 폭이 좁아지면(창을 줄였을 때) 도넛 아래로 금액 목록을 내림 */
+.donutgrid > .barwrap, .od-merged .om-body > .donutrow{container-type:inline-size;}
+@container (max-width:520px){
+  .donutrow{flex-direction:column; align-items:stretch; gap:12px;}
+  .donutcol{align-self:center;}
+  .od-legend{border-left:none !important; border-top:1px solid var(--line); padding:12px 0 0 !important;}
+}
 .barwrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 22px;}
 .barwrap .lb{font-size:12px; color:var(--ink-faint); font-weight:600; margin-bottom:14px;}
 .barwrap .lb-row{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;}
