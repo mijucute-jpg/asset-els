@@ -1762,7 +1762,6 @@ function odBuildDonut(rowElId, items, minusRows){
       dlabels += `<i class="dtick" style="left:${(50+53.5*sn).toFixed(2)}%;top:${(50-53.5*cs).toFixed(2)}%;background:${col};transform:translate(-50%,-50%) rotate(${ang.toFixed(3)}rad);"></i>`;
       outLabels.push({ sn, cs, x:50+58*sn, y:50-58*cs, tx, ty, al, col, ang, html:`${i.label}<br><span class="dpct">${Math.round(pct*10)/10}%</span>` });
     }
-    if(items.length>1 && from>0) stopsArr.push(`#fff ${Math.max(from-0.35,0)}% ${from+0.35}%`);
     stopsArr.push(`${odColorVar(i.colorVar)} ${from}% ${to}%`);
     return '';
   });
@@ -1785,7 +1784,6 @@ function odBuildDonut(rowElId, items, minusRows){
     }
     dlabels += `<span class="dlabel out" style="left:${o.x.toFixed(2)}%;top:${o.y.toFixed(2)}%;transform:translate(${o.tx},${o.ty});text-align:${o.al};">${o.html}</span>`;
   });
-  stopsArr.push(`#fff 99.65% 100%`);
   const stopsStr = stopsArr.join(', ');
   const legend = items.map(i=>{
     const pct = Math.round((Math.max(i.value,0)/total)*1000)/10;
