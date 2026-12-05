@@ -1762,7 +1762,8 @@ function odBuildDonut(rowElId, items, minusRows){
       dlabels += `<i class="dtick" style="left:${(50+53.5*sn).toFixed(2)}%;top:${(50-53.5*cs).toFixed(2)}%;background:${col};transform:translate(-50%,-50%) rotate(${ang.toFixed(3)}rad);"></i>`;
       outLabels.push({ sn, cs, x:50+58*sn, y:50-58*cs, tx, ty, al, col, ang, html:`${i.label}<br><span class="dpct">${Math.round(pct*10)/10}%</span>` });
     }
-    stopsArr.push(`${odColorVar(i.colorVar)} ${from}% ${to}%`);
+    const AA = 0.2;   // 경계에서 색을 살짝 섞어 계단 현상(거친 선)을 없앰
+    stopsArr.push(`${odColorVar(i.colorVar)} ${from>0?from+AA:0}% ${to<100?to-AA:100}%`);
     return '';
   });
   // 바깥 이름표가 겹치지 않게: 왼쪽/오른쪽으로 나눠 위아래 간격을 벌림 (옮겨진 이름표는 가는 선으로 연결)
