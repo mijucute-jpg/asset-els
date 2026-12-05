@@ -123,6 +123,8 @@ html .donut .dlead{position:absolute; left:0; top:0; width:100%; height:100%; ov
 html .donut .dlabel .dpct{font-weight:400; color:var(--ink-soft,#555);}
 .donut .dtick{position:absolute; width:1.5px; height:8px; z-index:2; border-radius:1px;}
 .donutcol{padding:30px 84px;}
+.donut .dsep{stroke:var(--card); stroke-width:1.6; stroke-linecap:butt;}
+html[data-design="doc"] .donut .dsep{stroke:var(--paper);}
 .donut .dsvg{position:absolute; inset:0; width:100%; height:100%; display:block; border-radius:50%; overflow:hidden;}
 .donut::after{content:''; position:absolute; inset:29px; background:var(--card); border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,.08);}
 .od-legend{display:flex; flex-direction:column; gap:12px; flex:1; padding:4px 0 4px 14px; border-left:1px solid var(--line); min-width:0;}
@@ -1792,7 +1794,9 @@ function odBuildDonut(rowElId, items, minusRows){
     const [x1,y1]=P(x.from,74), [x2,y2]=P(x.to,74), large = (x.to-x.from) > 50 ? 1 : 0;
     return `<path d="M74 74 L${x1} ${y1} A74 74 0 ${large} 1 ${x2} ${y2} Z" fill="${x.col}" stroke="${x.col}" stroke-width="0.6" stroke-linejoin="round"/>`;
   }).join('');
-  const donutSvg = `<svg class="dsvg" viewBox="0 0 148 148" aria-hidden="true">${segs}</svg>`;
+  // 조각 사이 얇은 여백(카드 배경색 선)
+  const seps = stopsArr.length > 1 ? stopsArr.map(x=>{ const [x2,y2]=P(x.from,75); return `<line class="dsep" x1="74" y1="74" x2="${x2}" y2="${y2}"/>`; }).join('') : '';
+  const donutSvg = `<svg class="dsvg" viewBox="0 0 148 148" aria-hidden="true">${segs}${seps}</svg>`;
   const legend = items.map(i=>{
     const pct = Math.round((Math.max(i.value,0)/total)*1000)/10;
     return `<div class="item"><span class="dot" style="background:${odColorVar(i.colorVar)};"></span>
