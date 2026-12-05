@@ -115,6 +115,13 @@ body{background:var(--paper); color:var(--ink); font-family:'Nanum Gothic','나�
 /* 상단 합계 금액 가리기 (👁 버튼) */
 html.blur-amt #statBar .stat .value, html.blur-amt #statBar .stat .stat-sub,
 html.blur-amt #od_networth, html.blur-amt #od_totalasset, html.blur-amt #od_totaldebt{filter:blur(5px); user-select:none;}
+/* 종합 탭 카드 안 금액 전부 (다가오는 일정 제외) */
+html.blur-amt #overallView .od-legend .v,
+html.blur-amt #od_re_appraisal, html.blur-amt #od_re_diff, html.blur-amt #od_re_debt, html.blur-amt #od_re_net,
+html.blur-amt #od_els_principal, html.blur-amt #od_els_profit,
+html.blur-amt #od_loan_total, html.blur-amt #od_loan_monthly,
+html.blur-amt #od_debtDiff .v, html.blur-amt #od_debtDiff summary{filter:blur(5px); user-select:none;}
+html.blur-amt #overallView .od-merged .om-sum .mainval{filter:blur(8px);}
 /* 종합 탭은 글자가 커서 더 흐리게 */
 html.blur-amt #od_networth{filter:blur(13px);} html.blur-amt #od_totalasset, html.blur-amt #od_totaldebt{filter:blur(8px);}
 html.blur-amt #blurToggle{opacity:.55;}
