@@ -236,6 +236,9 @@ tbody td{padding:10px 12px; border-bottom:1px solid var(--line-soft); vertical-a
 tbody tr:last-child td{border-bottom:none;}
 tbody tr:hover td{background:var(--teal-soft);}
 tbody tr{cursor:pointer;}
+tbody tr.sum-row td{font-weight:700; border-top:2px solid var(--ink-soft) !important; background:var(--card-strong, var(--card)) !important; cursor:default;}
+tbody tr.sum-row:hover td{background:var(--card-strong, var(--card)) !important;}
+tbody tr.sum-row .sum-n{font-weight:500; color:var(--ink-faint); font-size:11.5px; margin-left:4px;}
 tbody tr.row-highlight td{background:var(--teal-soft); transition:background 1.2s ease;}
 .m-item.row-highlight{background:var(--teal-soft); transition:background 1.2s ease;}
 
@@ -2724,6 +2727,17 @@ function renderTable(){
         <td class="assets${assetsMulti?' assets-multi':''}"><div class="assets-in">${assets}</div></td>
       </tr>`;
     }).join('');
+    // 합계 행
+    { let amt=0, pr=0, co=0; list.forEach(e=>{ const done=(e.status||'진행중')==='완료'; const p=applyTax(e, done?(confirmedProfit(e)||0):(expectedProfit(e)||0)); const c=loanCost(e); amt+=Number(e.amount)||0; pr+=p; co+=c; });
+      const nt = pr-co;
+      tbody.insertAdjacentHTML('beforeend', `<tr class="sum-row">
+        <td colspan="5">합계 <span class="sum-n">${list.length}건</span></td>
+        <td class="num" style="text-align:right;">${fmt(amt)}</td>
+        <td></td><td></td>
+        <td class="num" style="text-align:right;">${fmt(pr)}</td>
+        <td class="num loan-cost" style="text-align:right;">${co?'-'+fmt(co):'-'}</td>
+        <td class="num ${nt>=0?'net-pos':'net-neg'}" style="text-align:right;">${fmt(nt)}</td>
+        <td></td><td></td></tr>`); }
   } else {
   tbody.innerHTML = list.map((e)=>{
     const idx = entries.indexOf(e);
@@ -2760,6 +2774,19 @@ function renderTable(){
       <td class="assets${assetsMulti?' assets-multi':''}"><div class="assets-in">${assets}</div></td>
     </tr>`;
   }).join('');
+  // 합계 행 (투자금 · 수익률은 투자금 가중평균 · 예상/확정수익)
+  { let amt=0, rw=0, ex=0, cf=0, hasEx=false, hasCf=false;
+    list.forEach(e=>{ const a=Number(e.amount)||0; amt+=a; rw+=a*(Number(e.rate)||0);
+      const x=expectedProfit(e); if(x!==null){ ex+=applyTax(e,x)||0; hasEx=true; }
+      const c=confirmedProfit(e); if(c!==null){ cf+=applyTax(e,c)||0; hasCf=true; } });
+    tbody.insertAdjacentHTML('beforeend', `<tr class="sum-row">
+      <td colspan="5">합계 <span class="sum-n">${list.length}건</span></td>
+      <td class="num" style="text-align:right;">${fmt(amt)}</td>
+      <td></td>
+      <td class="num" title="투자금 가중평균">${amt?fmtPct(rw/amt):'-'}</td>
+      <td class="num" style="text-align:right;">${hasEx?fmt(ex):'-'}</td>
+      <td class="num" style="text-align:right;">${hasCf?fmt(cf):'-'}</td>
+      <td></td><td></td><td></td></tr>`); }
   }
 
   tbody.querySelectorAll('tr[data-idx]').forEach(tr=>{
