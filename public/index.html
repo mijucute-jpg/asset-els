@@ -1832,7 +1832,25 @@ function odBuildDonut(rowElId, items, minusRows){
   row.innerHTML = `
     <div class="donutcol"><div class="donut">${donutSvg}${dlabels}</div></div>
     <div class="od-legend">${legend}${minusRows.map(m=>`<div class="item od-minus"><span class="dot" style="background:transparent;"></span><span class="lbl" title="${m.title||''}">${m.label}</span><span class="v num rose">−${odAmt(m.value)}</span></div>`).join('')}<div class="item od-sum"><span class="dot" style="background:transparent;"></span><span class="lbl">합계</span><span class="v num">${odAmt(items.reduce((s,i)=>s+(Number(i.value)||0),0) - minusRows.reduce((s,m)=>s+m.value,0))}</span></div></div>`;
+  odFitLabels(row);
 }
+// 도넛 바깥 이름표가 카드 밖으로 나가면: 괄호 앞에서 줄바꿈 → 그래도 넘치면 안쪽으로 밀어 넣음
+function odFitLabels(row){
+  if(!row || !row.offsetWidth) return;
+  const box = row.getBoundingClientRect();
+  row.querySelectorAll('.donut .dlabel.out').forEach(l=>{
+    l.style.marginLeft = '';
+    let r = l.getBoundingClientRect();
+    const overflow = ()=> r.left < box.left || r.right > box.right;
+    if(overflow() && !l.dataset.wrapped){
+      const h = l.innerHTML, k = h.indexOf('(');
+      if(k > 0){ l.innerHTML = h.slice(0,k) + '<br>' + h.slice(k); l.dataset.wrapped = '1'; r = l.getBoundingClientRect(); }
+    }
+    if(r.left < box.left) l.style.marginLeft = (box.left - r.left) + 'px';
+    else if(r.right > box.right) l.style.marginLeft = (box.right - r.right) + 'px';
+  });
+}
+window.addEventListener('resize', ()=>{ clearTimeout(window.__odFitT); window.__odFitT = setTimeout(()=>document.querySelectorAll('.od-donutrow, [id$="DonutRow"]').forEach(odFitLabels), 150); });
 async function refreshCashAssets(){
   try{
     cashAssets = await gsCall('getCashAssets');
@@ -3011,6 +3029,7 @@ function switchView(mode){
   $('loanView').style.display = mode==='loan' ? 'block' : 'none';
   $('realEstateView').style.display = mode==='realestate' ? 'block' : 'none';
   $('overallView').style.display = mode==='overall' ? 'block' : 'none';
+  if(mode==='overall') requestAnimationFrame(()=>document.querySelectorAll('[id$="DonutRow"]').forEach(odFitLabels));
   $('pensionView').style.display = mode==='pension' ? 'block' : 'none';
   $('statBar').style.display = mode==='els' ? 'flex' : 'none';
   render();
